@@ -3,16 +3,23 @@ CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror
 BUILD := build
 
-all: $(BUILD)/test_hos
+HOS := src/hos/hos.c src/hos/hos.h
+DUTYLOG := src/dutylog/dutylog.c src/dutylog/dutylog.h src/dutylog/sha256.c src/dutylog/sha256.h
+TESTS := $(BUILD)/test_hos $(BUILD)/test_dutylog
 
-$(BUILD)/test_hos: tests/test_hos.c src/hos/hos.c src/hos/hos.h | $(BUILD)
-	$(CC) $(CFLAGS) -o $@ tests/test_hos.c src/hos/hos.c
+all: $(TESTS)
+
+$(BUILD)/test_hos: tests/test_hos.c $(HOS) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
+
+$(BUILD)/test_dutylog: tests/test_dutylog.c $(DUTYLOG) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 $(BUILD):
 	mkdir -p $@
 
-test: $(BUILD)/test_hos
-	./$(BUILD)/test_hos
+test: $(TESTS)
+	@for t in $(TESTS); do echo "== $$t"; ./$$t || exit 1; done
 
 clean:
 	rm -rf $(BUILD)
