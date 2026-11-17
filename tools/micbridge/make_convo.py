@@ -25,13 +25,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from micbridge import RATE, load_16k  # noqa: E402
 
 LINES = [
-    ("Hey Co-Driver, how many hours can I still drive today?", "command",
+    ("Hey Loomy, how many hours can I still drive today?", "command",
      "how many hours can I still drive today?"),
     ("Looks like the rain is finally clearing up out here.", "ignored", None),
-    ("Hey Co-Driver.", "wake", None),
+    ("Hey Loomy.", "wake", None),
     ("Where is the next truck stop with open parking?", "command",
      "Where is the next truck stop with open parking?"),
-    ("Co-Driver, what is my fuel range right now?", "command",
+    ("Okay Loomy, what is my fuel range right now?", "command",
      "what is my fuel range right now?"),
     ("That driver ahead keeps changing lanes.", "ignored", None),
 ]

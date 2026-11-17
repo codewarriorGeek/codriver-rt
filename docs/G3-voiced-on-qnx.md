@@ -2,7 +2,7 @@
 
 Date: 2026-11-17. Result: **`voiced` runs on QNX 8.0 as a service.** It
 listens to the cab microphone, cuts utterances, transcribes them with the
-models kept resident, and answers only to "Co-Driver". In the test
+models kept resident, and answers only to "Hey Loomy". In the test
 conversation it handled **6 of 6 lines as expected, clean and with road
 noise**, and every request was transcribed word for word. It runs under
 **SCHED_SPORADIC**, and the scheduler logs show that speech recognition steps
@@ -28,10 +28,10 @@ host mic / WAV --UDP (VA packets, 16 kHz)--> voiced on QNX
   sentence. It keeps 320 ms of audio before the first speech frame, so the
   first syllable is not clipped. It drops bursts under 256 ms (bumps,
   clicks) and cuts any utterance at 15 s.
-- **Wake word** (`src/voiced/wake.c`): "Co-Driver", "CoDriver" or "co driver",
-  optionally after "hey", "hi", "ok" or "okay", **at the start** of the
-  utterance. "Hey Co-Driver" on its own arms an 8 s window, and the next
-  utterance is taken as the request.
+- **Wake word** (`src/voiced/wake.c`): **"Hey Loomy"** (or "Hi", "OK",
+  "Okay" Loomy) **at the start** of the utterance. A short name wakes by
+  accident more easily, so the greeting is required. "Hey Loomy" on its own
+  arms an 8 s window, and the next utterance is taken as the request.
 - **Privacy:** an utterance without the wake word is reported only as
   `{"ev":"ignored","speech_ms":...}`. Its text is never printed, logged or
   sent.
@@ -45,20 +45,44 @@ pauses included.
 
 | # | Driver says | Expected | Clean | Noisy |
 |---|---|---|---|---|
-| 1 | Hey Co-Driver, how many hours can I still drive today? | request | exact | exact |
+| 1 | Hey Loomy, how many hours can I still drive today? | request | exact | exact |
 | 2 | Looks like the rain is finally clearing up out here. | ignored | ignored | ignored |
-| 3 | Hey Co-Driver. | wake, arm | wake | wake |
+| 3 | Hey Loomy. | wake, arm | wake | wake |
 | 4 | Where is the next truck stop with open parking? | request (follow-up) | exact | exact |
-| 5 | Co-Driver, what is my fuel range right now? | request | exact | exact |
+| 5 | Okay Loomy, what is my fuel range right now? | request | exact | exact |
 | 6 | That driver ahead keeps changing lanes. | ignored | ignored | ignored |
 
-- **ASR time per request:** 330 to 620 ms for 2.6 to 3.7 s of speech.
+- **ASR time per request:** 370 to 590 ms for 2.6 to 3.5 s of speech.
 - **Reply latency:** the reply is ready about 0.6 s of hangover plus 0.4 to
   0.6 s of ASR after the driver stops talking, so about 1 to 1.2 s.
 - **Models loaded:** in 4.4 s at start-up, then kept resident. Nothing is
   dropped, and no UDP gaps occurred.
 - Raw logs: `docs/evidence/G3-voiced/voiced_{clean,noisy}.log`, scored against
   `expected.json`.
+
+## Wake word: how "Loomy" is heard
+
+"Loomy" is not a dictionary word, so I measured how Parakeet spells it on QNX
+before choosing the accepted spellings. `tools/micbridge/make_wake_clips.py`
+renders three wake phrases in four Phonon voices (Trevor, Alfie, Hugh,
+Hadley), each clean and with road noise, plus four sound-alikes.
+
+| Heard as | Clips (of 24) |
+|---|---|
+| Lumi | 16 |
+| Loomy | 3 |
+| Loumi | 2 |
+| Loomie | 1 |
+| "Halo me" (missed) | 2 |
+
+- **Woke on 22 of 24.** Every full request worked, in all four voices, clean
+  and noisy. The two misses are one clip, the British voice Hugh saying a bare
+  "Hey Loomy.", which Parakeet fused into "Halo me". It is left unmatched
+  rather than fitted to the test.
+- **False wakes: 0 of 8.** None of "Hey Louie", "Hey Louis", "This cab is
+  really roomy", "Hey you, me first" or "Hey, look at me" woke it, clean or
+  noisy.
+- Per-clip transcripts: `docs/evidence/G3-voiced/wake_loomy.txt`.
 
 ## Scheduling: ASR cannot starve the safety path
 

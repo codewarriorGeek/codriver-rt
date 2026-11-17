@@ -47,13 +47,17 @@ static int is_greeting(const char *w)
     return !strcmp(w, "hey") || !strcmp(w, "hi") || !strcmp(w, "ok") || !strcmp(w, "okay");
 }
 
-/* Length in tokens of a wake word starting at t[i], or 0. */
+/* How Parakeet spells "Loomy" (measured on QNX, see wake.h). */
+static const char *const NAMES[] = {"loomy", "lumi", "loumi", "loomie", "lumie", "loomi"};
+
+/* Length in tokens of the wake name starting at t[i], or 0. */
 static int wake_at(const tok_t *t, int n, int i)
 {
-    if (i < n && !strcmp(t[i].w, "codriver"))
-        return 1;
-    if (i + 1 < n && !strcmp(t[i].w, "co") && !strcmp(t[i + 1].w, "driver"))
-        return 2;
+    if (i >= n)
+        return 0;
+    for (size_t k = 0; k < sizeof NAMES / sizeof NAMES[0]; k++)
+        if (!strcmp(t[i].w, NAMES[k]))
+            return 1;
     return 0;
 }
 
@@ -61,7 +65,9 @@ int wake_match(const char *text, size_t *cmd)
 {
     tok_t t[MAX_TOK];
     int n = tokenize(text, t);
-    int i = (n > 0 && is_greeting(t[0].w)) ? 1 : 0;
+    if (n < 2 || !is_greeting(t[0].w)) /* the greeting is required */
+        return 0;
+    int i = 1;
     int k = wake_at(t, n, i);
     if (!k)
         return 0;

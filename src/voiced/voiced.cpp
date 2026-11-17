@@ -5,12 +5,12 @@
  * mono 16-bit) from the cab audio bridge. Each 32 ms frame goes through the
  * Silero VAD; the endpointer (endpoint.c) cuts utterances; Parakeet
  * transcribes each one with the model kept resident; the wake word is
- * matched on the transcript (wake.c). Requests are emitted as JSON lines on
+ * matched on the transcript (wake.c): "Hey Loomy". Requests are emitted as JSON lines on
  * stdout and, with -o, as UDP datagrams to the brain.
  *
  * Utterances without the wake word are dropped and their text is never
  * printed or sent: voiced reports only that something was ignored and how
- * long it was. "Hey Co-Driver" on its own arms a follow-up window, so the
+ * long it was. "Hey Loomy" on its own arms a follow-up window, so the
  * next utterance within -w ms is taken as the request.
  *
  * On QNX the service runs under SCHED_SPORADIC (default 15/5, 60 ms budget

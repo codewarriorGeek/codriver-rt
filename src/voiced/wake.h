@@ -1,12 +1,14 @@
 /*
- * Wake word on the transcript: "Co-Driver", "CoDriver" or "co driver",
- * optionally after "hey", "hi", "ok" or "okay", at the start of an utterance.
+ * Wake word on the transcript: "Hey Loomy" (or "Hi", "OK", "Okay" Loomy)
+ * at the start of an utterance.
  *
  * The match is made on Parakeet's text rather than with a separate keyword
- * model: in the G1 tests Parakeet spelled "Co-Driver" exactly on every clip,
- * clean and noisy. Requiring the wake word at the start keeps ordinary cab
- * talk that merely mentions a driver ("the driver ahead is slow") from
- * waking the assistant.
+ * model. "Loomy" is not a dictionary word, so the accepted spellings are the
+ * ones Parakeet produced for it on QNX across four voices, clean and with
+ * road noise: Lumi, Loomy, Loumi, Loomie (docs/evidence/G3-voiced/
+ * wake_loomy.txt), plus Lumie and Loomi. A short name wakes by accident more
+ * easily, so the greeting is required, and the name must come first:
+ * "Hey Louie", "the cab is roomy" or "hey, look at me" never match.
  *
  * Pure C11, no OS calls; tested on the host.
  */
@@ -15,10 +17,10 @@
 
 #include <stddef.h>
 
-/* Returns 1 if text starts with the wake word, else 0. On a match, *cmd is
- * set to the offset in text where the request after the wake word begins
+/* Returns 1 if text starts with the wake phrase, else 0. On a match, *cmd is
+ * set to the offset in text where the request after the wake phrase begins
  * (leading spaces and punctuation skipped); *cmd == strlen(text) means the
- * driver said only the wake word. */
+ * driver said only the wake phrase. */
 int wake_match(const char *text, size_t *cmd);
 
 #endif

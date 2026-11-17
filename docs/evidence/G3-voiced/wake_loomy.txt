@@ -1,0 +1,37 @@
+# Wake-word test for "Loomy": Parakeet TDT 0.6B v3 (q4_k) on QNX 8.0, parakeet-cli, 4 threads.
+# Clips from tools/micbridge/make_wake_clips.py: 3 wake phrases x 4 Phonon voices, clean and with
+# brown noise at -10 dB, plus 4 sound-alikes (Trevor). Matched with src/voiced/wake.c.
+# kind   voice  audio | heard                                              | wake.c
+WAKE  Trevor clean | Hey Lumi, how many hours can I still drive today?    | wake
+WAKE  Trevor noisy | Hey Lumi, how many hours can I still drive today?    | wake
+WAKE  Trevor clean | Hey Lumi                                             | wake
+WAKE  Trevor noisy | Hey, Lumi.                                           | wake
+WAKE  Trevor clean | Okay, Lumi, where can I park tonight?                | wake
+WAKE  Trevor noisy | Okay, Loomy, where can I park tonight?               | wake
+WAKE  Alfie  clean | Hey Lumi, how many hours can I still drive today?    | wake
+WAKE  Alfie  noisy | Hey Lumi, how many hours can I still drive today?    | wake
+WAKE  Alfie  clean | Hey Lumi                                             | wake
+WAKE  Alfie  noisy | Hey Lumi.                                            | wake
+WAKE  Alfie  clean | Okay, Lumi, where can I park tonight?                | wake
+WAKE  Alfie  noisy | Okay Loumi, where can I park tonight?                | wake
+WAKE  Hugh   clean | Hey Lumi, how many hours can I still drive today?    | wake
+WAKE  Hugh   noisy | Hey Lumi, how many hours can I still drive today?    | wake
+WAKE  Hugh   clean | Halo me.                                             | -
+WAKE  Hugh   noisy | Halo me.                                             | -
+WAKE  Hugh   clean | Okay Lumi, where can I park tonight?                 | wake
+WAKE  Hugh   noisy | Okay, Loumi, where can I park tonight?               | wake
+WAKE  Hadley clean | Hey Lumi, how many hours can I still drive today?    | wake
+WAKE  Hadley noisy | Hey Loomy, how many hours can I still drive today?   | wake
+WAKE  Hadley clean | Hey Lumi.                                            | wake
+WAKE  Hadley noisy | Hey, Lumi                                            | wake
+WAKE  Hadley clean | Okay Loomie, where can I park tonight?               | wake
+WAKE  Hadley noisy | Okay, Loomy, where can I park tonight?               | wake
+conf  Trevor clean | Hey Louie, over here.                                | -
+conf  Trevor noisy | Hey Louis, over here.                                | -
+conf  Trevor clean | This cab is really roomy.                            | -
+conf  Trevor noisy | This cab is really roomy.                            | -
+conf  Trevor clean | Hey you, me first.                                   | -
+conf  Trevor noisy | Hey you, me first.                                   | -
+conf  Trevor clean | Hey, look at me.                                     | -
+conf  Trevor noisy | Hey, look at me.                                     | -
+# woke on 22/24 wake clips; false wakes 0/8 sound-alikes

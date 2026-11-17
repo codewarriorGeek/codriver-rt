@@ -26,31 +26,43 @@ static const char *cmd_of(const char *text)
 static void test_wake(void)
 {
     const char *c;
-    c = cmd_of("Hey Co-Driver, how long can I still drive?");
-    CHECK(c && !strcmp(c, "how long can I still drive?"));
-    c = cmd_of("Co-Driver where can I park tonight");
-    CHECK(c && !strcmp(c, "where can I park tonight"));
-    c = cmd_of("hey codriver. what's my fuel range?");
+    /* spellings Parakeet produced on QNX (docs/evidence/G3-voiced/wake_loomy.txt) */
+    c = cmd_of("Hey Lumi, how many hours can I still drive today?");
+    CHECK(c && !strcmp(c, "how many hours can I still drive today?"));
+    c = cmd_of("Okay, Loomy, where can I park tonight?");
+    CHECK(c && !strcmp(c, "where can I park tonight?"));
+    c = cmd_of("Okay Loumi, where can I park tonight?");
+    CHECK(c && !strcmp(c, "where can I park tonight?"));
+    c = cmd_of("Okay Loomie, where can I park tonight?");
+    CHECK(c && !strcmp(c, "where can I park tonight?"));
+    c = cmd_of("hi lumie. what's my fuel range?");
     CHECK(c && !strcmp(c, "what's my fuel range?"));
-    c = cmd_of("OK co driver, find a rest area.");
-    CHECK(c && !strcmp(c, "find a rest area."));
-    c = cmd_of("  Hey, Co-Driver!  Weather ahead?");
+    c = cmd_of("  OK, Loomi!  Weather ahead?");
     CHECK(c && !strcmp(c, "Weather ahead?"));
 
-    /* the wake word alone: an empty request */
-    c = cmd_of("Hey Co-Driver.");
+    /* the wake phrase alone: an empty request */
+    c = cmd_of("Hey, Lumi.");
     CHECK(c && *c == '\0');
-    c = cmd_of("CoDriver");
+    c = cmd_of("Hey Lumi");
     CHECK(c && *c == '\0');
 }
 
 static void test_no_wake(void)
 {
-    CHECK(cmd_of("The driver ahead is braking.") == NULL);
-    CHECK(cmd_of("Where is the co-driver seat?") == NULL);   /* not at the start */
-    CHECK(cmd_of("Hey driver, move over.") == NULL);
-    CHECK(cmd_of("Cold river crossing ahead.") == NULL);
-    CHECK(cmd_of("Hey hey co-driver") == NULL);              /* one greeting only */
+    /* sound-alikes, all transcribed on QNX from Trevor clips */
+    CHECK(cmd_of("Hey Louie, over here.") == NULL);
+    CHECK(cmd_of("Hey Louis, over here.") == NULL);
+    CHECK(cmd_of("This cab is really roomy.") == NULL);
+    CHECK(cmd_of("Hey you, me first.") == NULL);
+    CHECK(cmd_of("Hey, look at me.") == NULL);
+    CHECK(cmd_of("Halo me.") == NULL);
+    /* the greeting is required, and the name must follow it directly */
+    CHECK(cmd_of("Lumi, what is my fuel range?") == NULL);
+    CHECK(cmd_of("Tell Lumi hello.") == NULL);
+    CHECK(cmd_of("Hey there Lumi") == NULL);
+    CHECK(cmd_of("Hey hey Lumi") == NULL);
+    /* the old wake word is gone */
+    CHECK(cmd_of("Hey Co-Driver, how long can I drive?") == NULL);
     CHECK(cmd_of("") == NULL);
     CHECK(cmd_of("...!?") == NULL);
 }
