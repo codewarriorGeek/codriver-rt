@@ -1,0 +1,17 @@
+# pidin -p voiced, sampled continuously on QNX during one request (line 1)
+# while a busy shell loop at priority 10 ran the sampler; voiced asr_ms=3060.
+# count  tid  prio+policy (s = SCHED_SPORADIC)  state
+    579 1 15s REPLY
+    420 1 5s READY
+    128 1 15s RUNNING
+     16 1 5s REPLY
+      8 1 5s RUNNING
+    332 2 15s RUNNING
+    157 2 5s RUNNING
+     62 2 5s READY
+    333 3 15s RUNNING
+    166 3 5s RUNNING
+     52 3 5s READY
+    332 4 15s RUNNING
+    174 4 5s RUNNING
+     44 4 5s READY
