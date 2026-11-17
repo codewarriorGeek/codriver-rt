@@ -1,0 +1,24 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.cpp	2026-07-30 00:25:36.000000000 +0300
++++ b/ggml/src/ggml-cpu/ggml-cpu.cpp	2026-11-17 15:33:41.588463968 +0300
+@@ -1,6 +1,9 @@
+ #include "ggml-backend.h"
+ #include "ggml-backend-impl.h"
+ #include "ggml-cpu.h"
++#if defined(__QNX__)
++#include <sys/stat.h>
++#endif
+ #include "repack.h"
+ #include "traits.h"
+ #include "ggml-impl.h"
+@@ -369,6 +372,11 @@
+     GlobalMemoryStatusEx(&status);
+     *total = status.ullTotalPhys;
+     *free = status.ullAvailPhys;
++#elif defined(__QNX__)
++    // QNX has no _SC_PHYS_PAGES; the size of /proc is the free RAM.
++    struct stat st;
++    *total = stat("/proc", &st) == 0 ? (size_t) st.st_size : 0;
++    *free = *total;
+ #else
+     long pages = sysconf(_SC_PHYS_PAGES);
+     long page_size = sysconf(_SC_PAGE_SIZE);
