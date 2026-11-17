@@ -1,0 +1,34 @@
+--- llama.cpp-b9006/ggml/src/ggml-cpu/ggml-cpu.cpp	2026-11-17 14:40:21.907588633 +0300
++++ llama.cpp-b9006/ggml/src/ggml-cpu/ggml-cpu.cpp	2026-11-17 14:31:50.487481360 +0300
+@@ -39,7 +39,7 @@
+ 
+ #if defined(__QNX__)
+ // Required for QNX memory manager message passing (_MEM_INFO via MsgSend).
+-#    include <sys/memmsg.h>
++#    include <sys/stat.h>
+ #    include <sys/mman.h>
+ #    include <sys/neutrino.h>
+ #endif
+@@ -379,17 +379,14 @@
+ #elif defined(__QNX__)
+     // sysconf(_SC_PHYS_PAGES) returns -1 on QNX (unsupported); query the
+     // memory manager directly via _MEM_INFO for total and available physical memory.
++    // SDP 8.0 build 141 lacks mem_info_t; on QNX the size of /proc is the free RAM.
+     *total = 0;
+     *free = 0;
+     {
+-        mem_info_t msg;
+-        msg.i.type = _MEM_INFO;
+-        msg.i.zero = 0;
+-        msg.i.flags = 0;
+-        msg.i.fd = NOFD;
+-        if (MsgSend(MEMMGR_COID, &msg.i, sizeof(msg.i), &msg.o, sizeof(msg.o)) == 0) {
+-            *total = (size_t) msg.o.info.__posix_tmi_total;
+-            *free  = (size_t) msg.o.info.posix_tmi_length;
++        struct stat st;
++        if (stat("/proc", &st) == 0) {
++            *free = (size_t) st.st_size;
++            *total = (size_t) st.st_size;
+         }
+     }
+ #else
