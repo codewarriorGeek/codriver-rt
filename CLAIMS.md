@@ -1,0 +1,28 @@
+# Claims and how to reproduce them
+
+Every number this project states, with the command that reproduces it. A claim that is not here is not made.
+Target: QNX 8.0 (SDP 8.0, Build 141) on QEMU x86_64, 4 CPUs, 6 GB RAM, built with `qcc -Vgcc_ntox86_64`.
+
+## Measured
+
+| Claim | Result | Reproduce | Evidence |
+|---|---|---|---|
+| Host test suite passes | 36 tests, 0 failed checks (6 suites) | `make test` | console output |
+| Small LLM generates on QNX | Qwen3.5 2B at 31 tokens/s, 0.8B at 60 tokens/s, Gemma 4 E2B at 21 tokens/s (4 threads) | see `docs/G0-llm-on-qnx.md` | `docs/G0-llm-on-qnx.md` |
+| Speech recognition on QNX | Parakeet TDT 0.6B v3 q4_k: 6 of 6 test lines exact, about 0.5 s per line | see `docs/G1-asr-on-qnx.md` | `docs/G1-asr-on-qnx.md` |
+| Voice pipeline end to end on QNX | 6 of 6 conversation lines handled as expected, clean and with road noise; ASR 370-590 ms for 2.6-3.5 s of speech | see `docs/G3-voiced-on-qnx.md` | `docs/evidence/G3-voiced/voiced_clean.log`, `voiced_noisy.log` |
+| Wake word "Hey Loomy" | woke on 22 of 24 (4 voices, clean and noisy); false wakes 0 of 8 | see `docs/G3-voiced-on-qnx.md` | `docs/evidence/G3-voiced/wake_loomy.txt` |
+| Voice-out stream QNX to host | 276 packets, 0 lost, byte-for-byte identical | see `docs/G2-voiceout-on-qnx.md` | `docs/G2-voiceout-on-qnx.md` |
+
+## Planned (not yet measured; do not quote until moved up)
+
+- Safety alert preempts the assistant in under X ms in N of N runs, with a latency histogram, including under full CPU load.
+- The AI process attempts N writes to the vehicle bus and the security policy refuses N of N.
+- The assistant process is killed and the safety alert still fires; restart time measured.
+- Replay of a real public truck J1939/CAN log through the bus manager.
+- Word accuracy on speech mixed with real truck cab noise recordings.
+
+## What is real and what is simulated
+
+- **Real:** QNX 8.0 running in QEMU; all models, the voice pipeline and the safety processes run on QNX itself.
+- **Simulated:** the vehicle bus traffic comes from `tools/drive-sim/drivesim.py` (until the real-log replay above is done); the microphone and speaker are on the host and stream audio over UDP, because the QEMU image has no audio stack; test speech is synthesised.
