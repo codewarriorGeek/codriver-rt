@@ -9,7 +9,7 @@ through the whole track, the pauses included, at about 10 dB below the speech.
 
 The script lists what voiced must do with each line: answer a request,
 arm on a bare wake word and take the next line as the request, or ignore
-cab talk (including a line that only mentions a driver).
+cab talk, including a line that only mentions Loomy.
 """
 import argparse
 import array
@@ -25,15 +25,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from micbridge import RATE, load_16k  # noqa: E402
 
 LINES = [
-    ("Hey Loomy, how many hours can I still drive today?", "command",
+    ("Loomy, how many hours can I still drive today?", "command",
      "how many hours can I still drive today?"),
     ("Looks like the rain is finally clearing up out here.", "ignored", None),
-    ("Hey Loomy.", "wake", None),
+    ("Loomy.", "wake", None),
     ("Where is the next truck stop with open parking?", "command",
      "Where is the next truck stop with open parking?"),
-    ("Okay Loomy, what is my fuel range right now?", "command",
-     "what is my fuel range right now?"),
-    ("That driver ahead keeps changing lanes.", "ignored", None),
+    ("What is my fuel range right now, Loomy?", "command",
+     "What is my fuel range right now?"),
+    ("I told Loomy about that driver who keeps changing lanes.", "ignored", None),
+    ("Hey Loomy, is it going to rain tonight?", "command",
+     "is it going to rain tonight?"),
 ]
 GAP = 1.6  # seconds between lines
 

@@ -1,0 +1,93 @@
+# Wake by name alone (no greeting): Parakeet TDT 0.6B v3 (q4_k) on QNX 8.0, parakeet-cli, 4 threads.
+# Clips: tools/micbridge/make_wake_clips.py OUT name: 5 call phrases x 4 Phonon voices, and 12 mentions
+# or sound-alikes x 2 voices, each clean and with brown noise at -10 dB. Matched with tools/wakecheck
+# (src/voiced/wake.c). Result: woke 40/40, false wakes 0/48.
+# kind   voice  audio | heard                                               | wake.c -> request
+WAKE  Trevor clean | Loumi, where can I park tonight?                     | wake -> where can I park tonight?
+WAKE  Trevor noisy | Loumi, where can I park tonight?                     | wake -> where can I park tonight?
+WAKE  Trevor clean | Where can I park tonight, Lumi?                      | wake -> Where can I park tonight?
+WAKE  Trevor noisy | Where can I park tonight, Lumi?                      | wake -> Where can I park tonight?
+WAKE  Trevor clean | Loomy                                                | wake -> (name only: arm follow-up)
+WAKE  Trevor noisy | Loomy.                                               | wake -> (name only: arm follow-up)
+WAKE  Trevor clean | Man. This traffic. Loomy. How long until my break?   | wake -> How long until my break?
+WAKE  Trevor noisy | Man, this traffic. Loomie, how long until my break?  | wake -> how long until my break?
+WAKE  Trevor clean | Lumi what is my fuel range?                          | wake -> what is my fuel range?
+WAKE  Trevor noisy | Lumi, what is my fuel range?                         | wake -> what is my fuel range?
+WAKE  Alfie  clean | Lumi, where can I park tonight?                      | wake -> where can I park tonight?
+WAKE  Alfie  noisy | Lumi, where can I park tonight?                      | wake -> where can I park tonight?
+WAKE  Alfie  clean | Where can I park tonight, Lumi?                      | wake -> Where can I park tonight?
+WAKE  Alfie  noisy | Where can I park tonight, Loumi?                     | wake -> Where can I park tonight?
+WAKE  Alfie  clean | Lumi                                                 | wake -> (name only: arm follow-up)
+WAKE  Alfie  noisy | Loomy.                                               | wake -> (name only: arm follow-up)
+WAKE  Alfie  clean | Man, this traffic. Loomy, how long until my break?   | wake -> how long until my break?
+WAKE  Alfie  noisy | Man, this traffic. Loomy, how long until my break?   | wake -> how long until my break?
+WAKE  Alfie  clean | Lumi what is my fuel range?                          | wake -> what is my fuel range?
+WAKE  Alfie  noisy | Lumi, what is my fuel range?                         | wake -> what is my fuel range?
+WAKE  Hugh   clean | Lumi, where can I park tonight?                      | wake -> where can I park tonight?
+WAKE  Hugh   noisy | Loumi, where can I park tonight?                     | wake -> where can I park tonight?
+WAKE  Hugh   clean | Where can I park tonight, Lumi?                      | wake -> Where can I park tonight?
+WAKE  Hugh   noisy | Where can I park tonight, Lumi?                      | wake -> Where can I park tonight?
+WAKE  Hugh   clean | Loomy                                                | wake -> (name only: arm follow-up)
+WAKE  Hugh   noisy | Loomy.                                               | wake -> (name only: arm follow-up)
+WAKE  Hugh   clean | Man, this traffic. Loomy, how long until my break?   | wake -> how long until my break?
+WAKE  Hugh   noisy | Man, this traffic. Loomy, how long until my break?   | wake -> how long until my break?
+WAKE  Hugh   clean | Lumi what is my fuel range?                          | wake -> what is my fuel range?
+WAKE  Hugh   noisy | Lumi, what is my fuel range?                         | wake -> what is my fuel range?
+WAKE  Hadley clean | Loomy, where can I park tonight?                     | wake -> where can I park tonight?
+WAKE  Hadley noisy | Loomy, where can I park tonight?                     | wake -> where can I park tonight?
+WAKE  Hadley clean | Where can I park tonight, Lumi?                      | wake -> Where can I park tonight?
+WAKE  Hadley noisy | Where can I park tonight, Loumi?                     | wake -> Where can I park tonight?
+WAKE  Hadley clean | Loomy                                                | wake -> (name only: arm follow-up)
+WAKE  Hadley noisy | Loomy.                                               | wake -> (name only: arm follow-up)
+WAKE  Hadley clean | Man, this traffic. Loomy, how long until my break?   | wake -> how long until my break?
+WAKE  Hadley noisy | Man, this traffic. Loomy, how long until my break?   | wake -> how long until my break?
+WAKE  Hadley clean | Lumi what is my fuel range?                          | wake -> what is my fuel range?
+WAKE  Hadley noisy | Lumi, what is my fuel range?                         | wake -> what is my fuel range?
+conf  Trevor clean | I asked Lumi earlier about parking.                  | -
+conf  Trevor noisy | I asked Lumi earlier about parking.                  | -
+conf  Trevor clean | Tell Lumi hello.                                     | -
+conf  Trevor noisy | Tell Lumi hello.                                     | -
+conf  Trevor clean | Lumi is pretty smart for a truck.                    | -
+conf  Trevor noisy | Lumi is pretty smart for a truck.                    | -
+conf  Trevor clean | My daughter named her doll Lumi.                     | -
+conf  Trevor noisy | My daughter named her doll Lumi.                     | -
+conf  Trevor clean | Hey Louie, over here.                                | -
+conf  Trevor noisy | Hey Louis, over here.                                | -
+conf  Trevor clean | This cab is really roomy.                            | -
+conf  Trevor noisy | This cab is really roomy.                            | -
+conf  Trevor clean | It's a gloomy day out here.                          | -
+conf  Trevor noisy | It's a gloomy day out here.                          | -
+conf  Trevor clean | That guy is Looney.                                  | -
+conf  Trevor noisy | That guy is Looney.                                  | -
+conf  Trevor clean | Lou. Me first.                                       | -
+conf  Trevor noisy | Lou, me first.                                       | -
+conf  Trevor clean | Look at me.                                          | -
+conf  Trevor noisy | Look at me.                                          | -
+conf  Trevor clean | Hey, look at me.                                     | -
+conf  Trevor noisy | Hey, look at me.                                     | -
+conf  Trevor clean | The luminous sign is broken.                         | -
+conf  Trevor noisy | The luminous sign is broken.                         | -
+conf  Hadley clean | I asked Lumi earlier about parking.                  | -
+conf  Hadley noisy | I asked Lumi earlier about parking.                  | -
+conf  Hadley clean | Tell Lumi hello.                                     | -
+conf  Hadley noisy | Tell Lumi hello.                                     | -
+conf  Hadley clean | Lumi is pretty smart for a truck.                    | -
+conf  Hadley noisy | Lumi is pretty smart for a truck.                    | -
+conf  Hadley clean | My daughter named her doll Lumi.                     | -
+conf  Hadley noisy | My daughter named her doll Lumi.                     | -
+conf  Hadley clean | Hey Louis, over here.                                | -
+conf  Hadley noisy | Hey Louis, over here.                                | -
+conf  Hadley clean | This cab is really roomy.                            | -
+conf  Hadley noisy | This cab is really roomy.                            | -
+conf  Hadley clean | It's a gloomy day out here.                          | -
+conf  Hadley noisy | It's a gloomy day out here.                          | -
+conf  Hadley clean | That guy is Looney.                                  | -
+conf  Hadley noisy | That guy is Looney.                                  | -
+conf  Hadley clean | Lou, me first.                                       | -
+conf  Hadley noisy | Lou, me first.                                       | -
+conf  Hadley clean | Look at me.                                          | -
+conf  Hadley noisy | Look at me.                                          | -
+conf  Hadley clean | Hey, look at me.                                     | -
+conf  Hadley noisy | Hey, look at me.                                     | -
+conf  Hadley clean | The luminous sign is broken.                         | -
+conf  Hadley noisy | The luminous sign is broken.                         | -

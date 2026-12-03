@@ -17,3 +17,8 @@ By default the audio goes to `127.0.0.1:47300`, which the VM forwards to
 `make_convo.py OUT` renders the G3 test conversation in Trevor's voice with
 Phonon: `convo_clean.wav`, `convo_noisy.wav` (road noise at -10 dB) and
 `expected.json`. See `docs/G3-voiced-on-qnx.md`.
+
+`make_wake_clips.py OUT [greeting|name]` renders the wake-word test clips
+in four voices, clean and noisy. Transcribe them with `parakeet-cli` on QNX
+and score the text with `tools/wakecheck/wakecheck.c`, which runs the same
+`src/voiced/wake.c` as `voiced`.

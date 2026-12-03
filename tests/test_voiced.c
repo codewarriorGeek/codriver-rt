@@ -16,17 +16,18 @@ static int failures;
         }                                                            \
     } while (0)
 
-/* Returns the request after the wake word, or NULL when there is no wake. */
+/* Returns the request, or NULL when there is no wake. */
 static const char *cmd_of(const char *text)
 {
-    size_t off;
-    return wake_match(text, &off) ? text + off : NULL;
+    static char req[256];
+    return wake_match(text, req, sizeof req) ? req : NULL;
 }
 
 static void test_wake(void)
 {
     const char *c;
-    /* spellings Parakeet produced on QNX (docs/evidence/G3-voiced/wake_loomy.txt) */
+    /* greeting first; spellings Parakeet produced on QNX
+     * (docs/evidence/G3-voiced/wake_loomy.txt) */
     c = cmd_of("Hey Lumi, how many hours can I still drive today?");
     CHECK(c && !strcmp(c, "how many hours can I still drive today?"));
     c = cmd_of("Okay, Loomy, where can I park tonight?");
@@ -45,6 +46,42 @@ static void test_wake(void)
     CHECK(c && *c == '\0');
     c = cmd_of("Hey Lumi");
     CHECK(c && *c == '\0');
+    c = cmd_of("Hey hey Lumi, where am I?");
+    CHECK(c && !strcmp(c, "where am I?"));
+}
+
+static void test_wake_by_name(void)
+{
+    const char *c;
+    /* the name alone, first */
+    c = cmd_of("Lumi, what is my fuel range?");
+    CHECK(c && !strcmp(c, "what is my fuel range?"));
+    c = cmd_of("Lumi what is my fuel range?");
+    CHECK(c && !strcmp(c, "what is my fuel range?"));
+    c = cmd_of("Lumi.");
+    CHECK(c && *c == '\0');
+    c = cmd_of("Loomy?");
+    CHECK(c && *c == '\0');
+
+    /* the name last: the request is the words before it */
+    c = cmd_of("Where can I park tonight, Lumi?");
+    CHECK(c && !strcmp(c, "Where can I park tonight?"));
+    c = cmd_of("How many hours do I have left, Loomy.");
+    CHECK(c && !strcmp(c, "How many hours do I have left."));
+    c = cmd_of("Man, this traffic. Where can I park, Lumi?");
+    CHECK(c && !strcmp(c, "Where can I park?"));
+
+    /* the name in the middle, set off as a call */
+    c = cmd_of("Man, this traffic. Lumi, how long until my break?");
+    CHECK(c && !strcmp(c, "how long until my break?"));
+    c = cmd_of("Okay so Lumi, where is the next rest area?");
+    CHECK(c && !strcmp(c, "where is the next rest area?"));
+    c = cmd_of("Well, Lumi, is it going to rain?");
+    CHECK(c && !strcmp(c, "is it going to rain?"));
+
+    /* a call after a full stop stands alone: no request from the sentence before */
+    c = cmd_of("This traffic is crazy. Lumi.");
+    CHECK(c && *c == '\0');
 }
 
 static void test_no_wake(void)
@@ -56,11 +93,14 @@ static void test_no_wake(void)
     CHECK(cmd_of("Hey you, me first.") == NULL);
     CHECK(cmd_of("Hey, look at me.") == NULL);
     CHECK(cmd_of("Halo me.") == NULL);
-    /* the greeting is required, and the name must follow it directly */
-    CHECK(cmd_of("Lumi, what is my fuel range?") == NULL);
+    /* talking about Loomy is not calling it */
     CHECK(cmd_of("Tell Lumi hello.") == NULL);
+    CHECK(cmd_of("I asked Lumi earlier about parking.") == NULL);
+    CHECK(cmd_of("Lumi is pretty smart for a truck.") == NULL);
+    CHECK(cmd_of("Lumi said the stop was full.") == NULL);
+    CHECK(cmd_of("My daughter named her doll Lumi.") == NULL);
+    CHECK(cmd_of("Lumi's voice is nice.") == NULL);
     CHECK(cmd_of("Hey there Lumi") == NULL);
-    CHECK(cmd_of("Hey hey Lumi") == NULL);
     /* the old wake word is gone */
     CHECK(cmd_of("Hey Co-Driver, how long can I drive?") == NULL);
     CHECK(cmd_of("") == NULL);
@@ -145,6 +185,7 @@ int main(void)
 {
     struct { const char *name; void (*fn)(void); } T[] = {
         {"wake word variants", test_wake},
+        {"wake by name alone, anywhere", test_wake_by_name},
         {"no false wake", test_no_wake},
         {"endpoint start/end/preroll/tail", test_endpoint_basic},
         {"endpoint pause and hysteresis", test_endpoint_pause_and_hysteresis},

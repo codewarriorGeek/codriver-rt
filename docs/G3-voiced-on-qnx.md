@@ -2,8 +2,9 @@
 
 Date: 2026-11-17. Result: **`voiced` runs on QNX 8.0 as a service.** It
 listens to the cab microphone, cuts utterances, transcribes them with the
-models kept resident, and answers only to "Hey Loomy". In the test
-conversation it handled **6 of 6 lines as expected, clean and with road
+models kept resident, and answers only when the driver calls it by name,
+"Loomy", anywhere in the sentence, the way you call a person. In the test
+conversation it handled **7 of 7 lines as expected, clean and with road
 noise**, and every request was transcribed word for word. It runs under
 **SCHED_SPORADIC**, and the scheduler logs show that speech recognition steps
 down below a higher-priority task once its budget is spent.
@@ -28,9 +29,11 @@ host mic / WAV --UDP (VA packets, 16 kHz)--> voiced on QNX
   sentence. It keeps 320 ms of audio before the first speech frame, so the
   first syllable is not clipped. It drops bursts under 256 ms (bumps,
   clicks) and cuts any utterance at 15 s.
-- **Wake word** (`src/voiced/wake.c`): **"Hey Loomy"** (or "Hi", "OK",
-  "Okay" Loomy) **at the start** of the utterance. A short name wakes by
-  accident more easily, so the greeting is required. "Hey Loomy" on its own
+- **Wake word** (`src/voiced/wake.c`): the name **"Loomy"**, used as a
+  call: "Loomy, where can I park?", "Where can I park, Loomy?", "Man, this
+  traffic. Loomy, how long until my break?". A greeting in front ("Hey
+  Loomy") still works but is not needed. Talking *about* Loomy ("I asked
+  Loomy earlier", "Loomy is smart") does not wake it. "Loomy" on its own
   arms an 8 s window, and the next utterance is taken as the request.
 - **Privacy:** an utterance without the wake word is reported only as
   `{"ev":"ignored","speech_ms":...}`. Its text is never printed, logged or
@@ -38,51 +41,64 @@ host mic / WAV --UDP (VA packets, 16 kHz)--> voiced on QNX
 
 ## Results on QNX (QEMU/KVM, 4 vCPU, 4 ASR threads)
 
-Test conversation: `tools/micbridge/make_convo.py` renders six lines in
-Trevor's voice (Phonon, on the host), 28.6 s in all, once clean and once with
+Test conversation: `tools/micbridge/make_convo.py` renders seven lines in
+Trevor's voice (Phonon, on the host), 32.2 s in all, once clean and once with
 brown noise about 10 dB below the speech running through the whole track,
 pauses included.
 
 | # | Driver says | Expected | Clean | Noisy |
 |---|---|---|---|---|
-| 1 | Hey Loomy, how many hours can I still drive today? | request | exact | exact |
+| 1 | Loomy, how many hours can I still drive today? | request | exact | exact |
 | 2 | Looks like the rain is finally clearing up out here. | ignored | ignored | ignored |
-| 3 | Hey Loomy. | wake, arm | wake | wake |
+| 3 | Loomy. | wake, arm | wake | wake |
 | 4 | Where is the next truck stop with open parking? | request (follow-up) | exact | exact |
-| 5 | Okay Loomy, what is my fuel range right now? | request | exact | exact |
-| 6 | That driver ahead keeps changing lanes. | ignored | ignored | ignored |
+| 5 | What is my fuel range right now, Loomy? | request | exact | exact |
+| 6 | I told Loomy about that driver who keeps changing lanes. | ignored (a mention) | ignored | ignored |
+| 7 | Hey Loomy, is it going to rain tonight? | request | exact | exact |
 
-- **ASR time per request:** 370 to 590 ms for 2.6 to 3.5 s of speech.
+- **ASR time per request:** 320 to 450 ms for 2.5 to 3.5 s of speech.
 - **Reply latency:** the reply is ready about 0.6 s of hangover plus 0.4 to
   0.6 s of ASR after the driver stops talking, so about 1 to 1.2 s.
-- **Models loaded:** in 4.4 s at start-up, then kept resident. Nothing is
+- **Models loaded:** in 3 to 4 s at start-up, then kept resident. Nothing is
   dropped, and no UDP gaps occurred.
 - Raw logs: `docs/evidence/G3-voiced/voiced_{clean,noisy}.log`, scored against
   `expected.json`.
 
-## Wake word: how "Loomy" is heard
+## Wake word: calling "Loomy" by name
 
 "Loomy" is not a dictionary word, so I measured how Parakeet spells it on QNX
-before choosing the accepted spellings. `tools/micbridge/make_wake_clips.py`
-renders three wake phrases in four Phonon voices (Trevor, Alfie, Hugh,
-Hadley), each clean and with road noise, plus four sound-alikes.
+before choosing the accepted spellings: Lumi, Loomy, Loumi, Loomie (plus
+Lumie and Loomi). `tools/micbridge/make_wake_clips.py` renders the test
+clips in four Phonon voices (Trevor, Alfie, Hugh, Hadley), each clean and
+with road noise; `tools/wakecheck` scores Parakeet's text with the same
+`wake.c` that `voiced` links.
 
-| Heard as | Clips (of 24) |
-|---|---|
-| Lumi | 16 |
-| Loomy | 3 |
-| Loumi | 2 |
-| Loomie | 1 |
-| "Halo me" (missed) | 2 |
+**Calling versus mentioning.** People set a called name off with a pause,
+and Parakeet writes that pause as punctuation. So the name counts as a call
+when it starts the utterance or a clause and is not the subject of a verb
+("Loomy is ..."), when it ends the sentence after a comma ("..., Loomy?"),
+or when a greeting or filler starts the clause ("Hey Loomy", "Okay so
+Loomy"). When the name comes last, the request is the words before it in
+the same sentence: "Where can I park tonight, Loomy?" gives "Where can I
+park tonight?".
 
-- **Woke on 22 of 24.** Every full request worked, in all four voices, clean
-  and noisy. The two misses are one clip, the British voice Hugh saying a bare
-  "Hey Loomy.", which Parakeet fused into "Halo me". It is left unmatched
-  rather than fitted to the test.
-- **False wakes: 0 of 8.** None of "Hey Louie", "Hey Louis", "This cab is
-  really roomy", "Hey you, me first" or "Hey, look at me" woke it, clean or
-  noisy.
-- Per-clip transcripts: `docs/evidence/G3-voiced/wake_loomy.txt`.
+| Test | Woke | False wakes |
+|---|---|---|
+| Name alone: first, last, bare, after a sentence, no comma (5 phrases x 4 voices x clean/noisy) | **40 of 40** | |
+| Mentions ("I asked Loomy earlier", "Tell Loomy hello", "Loomy is pretty smart", "...her doll Loomy") and sound-alikes (Louie, roomy, gloomy, looney, "Lou, me first", "look at me", luminous), 2 voices x clean/noisy | | **0 of 48** |
+| Earlier "Hey Loomy" set, re-scored with the new matcher | 22 of 24 (unchanged) | 0 of 8 |
+
+- Said without a greeting, the name came through cleanly in every voice,
+  including Hugh, whose bare "Hey Loomy." Parakeet had fused into "Halo me".
+  That clip is still the only miss.
+- Every request was extracted exactly, with the name in front, at the end
+  or after an earlier sentence.
+- Per-clip transcripts: `docs/evidence/G3-voiced/wake_name_only.txt` and
+  `wake_loomy.txt` (the greeting set).
+- Limits: the test speech is synthetic, and the rule relies on Parakeet's
+  punctuation. A sentence like "So Loomy, ..." with no pause before the
+  name is caught by the filler list. Live-microphone tests with real
+  speakers are still to do.
 
 ## Scheduling: ASR cannot starve the safety path
 

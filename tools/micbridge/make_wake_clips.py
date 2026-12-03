@@ -1,14 +1,36 @@
 #!/usr/bin/env python3
-"""Render the wake-word test clips (16 kHz mono): wake phrases in 4 voices, clean + noisy, plus confusers."""
+"""Render the wake-word test clips (16 kHz mono): wake phrases in 4 voices, clean + noisy, plus confusers.
+
+  make_wake_clips.py OUT [greeting|name]
+
+greeting: "Hey Loomy ..." phrases (the first test). name: Loomy called by name
+alone, first, last and mid-sentence, plus mentions and sound-alikes that must
+not wake it, in two voices.
+"""
 import array, json, math, os, random, subprocess, sys, wave
 sys.path.insert(0, os.path.expanduser("~/hackathons/qnx/codriver-rt/tools/micbridge"))
 from micbridge import RATE, load_16k
 OUT = sys.argv[1]
 PTTS = os.path.expanduser("~/hackathons/tools/tts-venv/bin/ptts")
-WAKE = ["Hey Loomy, how many hours can I still drive today?",
-        "Hey Loomy.",
-        "Okay Loomy, where can I park tonight?"]
-CONF = ["Hey Louie, over here.", "This cab is really roomy.", "Hey you, me first.", "Hey, look at me."]
+SET = sys.argv[2] if len(sys.argv) > 2 else "greeting"
+if SET == "greeting":
+    WAKE = ["Hey Loomy, how many hours can I still drive today?",
+            "Hey Loomy.",
+            "Okay Loomy, where can I park tonight?"]
+    CONF = ["Hey Louie, over here.", "This cab is really roomy.", "Hey you, me first.", "Hey, look at me."]
+    CONF_VOICES = ["Trevor"]
+else:
+    WAKE = ["Loomy, where can I park tonight?",
+            "Where can I park tonight, Loomy?",
+            "Loomy.",
+            "Man, this traffic. Loomy, how long until my break?",
+            "Loomy what is my fuel range?"]
+    CONF = ["I asked Loomy earlier about parking.", "Tell Loomy hello.",
+            "Loomy is pretty smart for a truck.", "My daughter named her doll Loomy.",
+            "Hey Louie, over here.", "This cab is really roomy.", "It's a gloomy day out here.",
+            "That guy is looney.", "Lou, me first.", "Look at me.", "Hey, look at me.",
+            "The luminous sign is broken."]
+    CONF_VOICES = ["Trevor", "Hadley"]
 VOICES = ["Trevor", "Alfie", "Hugh", "Hadley"]
 
 def save(p, s):
@@ -37,7 +59,8 @@ def render(text, voice, tag):
 for vi, v in enumerate(VOICES):
     for pi, t in enumerate(WAKE):
         render(t, v, f"w{pi}{v}")
-for ci, t in enumerate(CONF):
-    render(t, "Trevor", f"c{ci}")
+for v in CONF_VOICES:
+    for ci, t in enumerate(CONF):
+        render(t, v, f"c{ci:02d}{v}")
 json.dump(items, open(os.path.join(OUT, "items.json"), "w"), indent=1)
 print(len(items), "clips")

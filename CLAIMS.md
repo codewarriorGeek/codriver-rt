@@ -7,11 +7,12 @@ Target: QNX 8.0 (SDP 8.0, Build 141) on QEMU x86_64, 4 CPUs, 6 GB RAM, built wit
 
 | Claim | Result | Reproduce | Evidence |
 |---|---|---|---|
-| Host test suite passes | 36 tests, 0 failed checks (6 suites) | `make test` | console output |
+| Host test suite passes | 37 tests, 0 failed checks (6 suites) | `make test` | console output |
 | Small LLM generates on QNX | Qwen3.5 2B at 31 tokens/s, 0.8B at 60 tokens/s, Gemma 4 E2B at 21 tokens/s (4 threads) | see `docs/G0-llm-on-qnx.md` | `docs/G0-llm-on-qnx.md` |
 | Speech recognition on QNX | Parakeet TDT 0.6B v3 q4_k: 6 of 6 test lines exact, about 0.5 s per line | see `docs/G1-asr-on-qnx.md` | `docs/G1-asr-on-qnx.md` |
-| Voice pipeline end to end on QNX | 6 of 6 conversation lines handled as expected, clean and with road noise; ASR 370-590 ms for 2.6-3.5 s of speech | see `docs/G3-voiced-on-qnx.md` | `docs/evidence/G3-voiced/voiced_clean.log`, `voiced_noisy.log` |
-| Wake word "Hey Loomy" | woke on 22 of 24 (4 voices, clean and noisy); false wakes 0 of 8 | see `docs/G3-voiced-on-qnx.md` | `docs/evidence/G3-voiced/wake_loomy.txt` |
+| Voice pipeline end to end on QNX | 7 of 7 conversation lines handled as expected, clean and with road noise; ASR 320-450 ms for 2.5-3.5 s of speech | see `docs/G3-voiced-on-qnx.md` | `docs/evidence/G3-voiced/voiced_clean.log`, `voiced_noisy.log` |
+| Wake by name alone ("Loomy, ...", "..., Loomy?") | woke on 40 of 40 (4 voices, clean and noisy, synthetic speech); false wakes 0 of 48 (mentions and sound-alikes) | `make_wake_clips.py OUT name`, `parakeet-cli` on QNX, `tools/wakecheck` | `docs/evidence/G3-voiced/wake_name_only.txt` |
+| Wake with a greeting ("Hey Loomy") | woke on 22 of 24 (4 voices, clean and noisy); false wakes 0 of 8 | see `docs/G3-voiced-on-qnx.md` | `docs/evidence/G3-voiced/wake_loomy.txt` |
 | Voice-out stream QNX to host | 276 packets, 0 lost, byte-for-byte identical | see `docs/G2-voiceout-on-qnx.md` | `docs/G2-voiceout-on-qnx.md` |
 
 ## Planned (not yet measured; do not quote until moved up)

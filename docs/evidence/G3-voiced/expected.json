@@ -1,50 +1,58 @@
 [
  {
   "line": 1,
-  "said": "Hey Loomy, how many hours can I still drive today?",
+  "said": "Loomy, how many hours can I still drive today?",
   "expect": "command",
   "request": "how many hours can I still drive today?",
   "start_s": 0.8,
-  "end_s": 4.48
+  "end_s": 4.4
  },
  {
   "line": 2,
   "said": "Looks like the rain is finally clearing up out here.",
   "expect": "ignored",
   "request": null,
-  "start_s": 6.08,
-  "end_s": 9.28
+  "start_s": 6.0,
+  "end_s": 9.2
  },
  {
   "line": 3,
-  "said": "Hey Loomy.",
+  "said": "Loomy.",
   "expect": "wake",
   "request": null,
-  "start_s": 10.88,
-  "end_s": 12.32
+  "start_s": 10.8,
+  "end_s": 12.08
  },
  {
   "line": 4,
   "said": "Where is the next truck stop with open parking?",
   "expect": "command",
   "request": "Where is the next truck stop with open parking?",
-  "start_s": 13.92,
-  "end_s": 16.88
+  "start_s": 13.68,
+  "end_s": 16.64
  },
  {
   "line": 5,
-  "said": "Okay Loomy, what is my fuel range right now?",
+  "said": "What is my fuel range right now, Loomy?",
   "expect": "command",
-  "request": "what is my fuel range right now?",
-  "start_s": 18.48,
-  "end_s": 22.08
+  "request": "What is my fuel range right now?",
+  "start_s": 18.24,
+  "end_s": 20.96
  },
  {
   "line": 6,
-  "said": "That driver ahead keeps changing lanes.",
+  "said": "I told Loomy about that driver who keeps changing lanes.",
   "expect": "ignored",
   "request": null,
-  "start_s": 23.68,
-  "end_s": 26.56
+  "start_s": 22.56,
+  "end_s": 26.24
+ },
+ {
+  "line": 7,
+  "said": "Hey Loomy, is it going to rain tonight?",
+  "expect": "command",
+  "request": "is it going to rain tonight?",
+  "start_s": 27.84,
+  "end_s": 30.72
  }
 ]

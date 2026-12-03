@@ -1,11 +1,12 @@
 voiced: SCHED_SPORADIC prio 15/5, budget 60 ms per 100 ms
-voiced: models resident in 2385 ms
+voiced: models resident in 3691 ms
 voiced: listening for mic audio on udp/47300
 voiced: mic stream started
-{"ev":"command","t":4.61,"via":"wake","speech_ms":3456,"asr_ms":586,"text":"how many hours can I still drive today?"}
-{"ev":"ignored","t":9.38,"speech_ms":2976}
-{"ev":"wake","t":12.32,"asr_ms":228}
-{"ev":"command","t":16.96,"via":"follow","speech_ms":2720,"asr_ms":379,"text":"Where is the next truck stop with open parking?"}
-{"ev":"command","t":22.11,"via":"wake","speech_ms":3360,"asr_ms":464,"text":"what is my fuel range right now?"}
-{"ev":"ignored","t":26.72,"speech_ms":2688}
-{"ev":"stream_end","audio_s":30.05,"commands":3,"wakes":3,"ignored":2,"dropped":0}
+{"ev":"command","t":4.54,"via":"wake","speech_ms":3456,"asr_ms":451,"text":"how many hours can I still drive today?"}
+{"ev":"ignored","t":9.31,"speech_ms":2976}
+{"ev":"wake","t":12.03,"asr_ms":142}
+{"ev":"command","t":16.70,"via":"follow","speech_ms":2688,"asr_ms":357,"text":"Where is the next truck stop with open parking?"}
+{"ev":"command","t":21.12,"via":"wake","speech_ms":2496,"asr_ms":338,"text":"What is my fuel range right now?"}
+{"ev":"ignored","t":26.40,"speech_ms":3552}
+{"ev":"command","t":30.88,"via":"wake","speech_ms":2688,"asr_ms":327,"text":"is it going to rain tonight?"}
+{"ev":"stream_end","audio_s":34.21,"commands":4,"wakes":4,"ignored":2,"dropped":0}
