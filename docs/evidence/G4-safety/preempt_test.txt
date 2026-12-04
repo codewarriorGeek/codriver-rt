@@ -1,0 +1,11 @@
+# Preemption test on QNX 8.0 (QEMU/KVM), 2026-12-04.
+# cabctl play demo_reply assist; sleep 3; cabctl play fcw safety; cabctl status
+# Host capture: tools/playout/playout.py --save preempt.wav --seconds 9
+## cabaudio log
+{"ev":"play","level":"ASSIST","clip":"demo_reply","cut":"","lat_us":0.0}
+{"ev":"play","level":"SAFETY","clip":"fcw","cut":"ASSIST","lat_us":74.9}
+## cabctl status
+playing idle  queued safety 0 compliance 0 assist 0  alerts 1  preempts 1  assist_cut 1  chunks 3075  late_ticks 0  alert latency last 74.9 us max 74.9 us mean 74.9 us  clips 5
+## captured audio, compared sample by sample with the clip files
+capture 9.02 s; reply starts 1.500 s; alert starts 4.500 s; reply played 3.000 s of 9.49 s
+alert intact: True ; after alert silence: True

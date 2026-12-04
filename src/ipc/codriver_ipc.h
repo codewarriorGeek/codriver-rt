@@ -1,0 +1,75 @@
+/*
+ * The interfaces between the CoDriver RT processes on QNX: resource manager
+ * paths, devctl commands and pulse codes.
+ *
+ *   /dev/vehicle    vbusd     read-only vehicle state; pulses on updates
+ *   /dev/cabaudio   cabaudio  the cab speaker: alerts by name, assistant PCM
+ *
+ * Every call is a QNX message (devctl, read or write on the resource
+ * manager), so the server thread runs at the caller's priority (priority
+ * inheritance): guardian's alert request is served at guardian's priority,
+ * brain's reply at brain's.
+ */
+#ifndef CODRIVER_IPC_H
+#define CODRIVER_IPC_H
+
+#include <devctl.h>
+#include <signal.h>
+#include <stdint.h>
+#include <sys/neutrino.h>
+
+#include "../vbus/vstate.h"
+
+#define VBUS_PATH "/dev/vehicle"
+#define CAB_PATH "/dev/cabaudio"
+
+/* vbusd: copy of the current vehicle state */
+#define VBUS_DCMD_GET_STATE __DIOF(_DCMD_MISC, 0x40, vstate_t)
+/* vbusd: deliver this event (a pulse, registered with MsgRegisterEvent on
+ * the vbusd connection) after every vehicle frame */
+#define VBUS_DCMD_NOTIFY __DIOT(_DCMD_MISC, 0x41, struct sigevent)
+
+/* cabaudio sample format: 24 kHz mono 16-bit, the TTS native rate */
+#define CAB_RATE 24000
+#define CAB_CHUNK 480 /* 20 ms per output packet */
+
+typedef struct {
+    int32_t level;          /* cab_level_t */
+    uint32_t pad;
+    uint64_t t_event_ns;    /* CLOCK_MONOTONIC time of the cause, for latency; 0 if none */
+    char clip[32];          /* pre-rendered clip name, e.g. "fcw" */
+} cab_play_t;
+
+typedef struct {
+    int32_t playing;        /* cab_level_t, -1 idle */
+    uint32_t alerts;        /* SAFETY segments started */
+    uint32_t preempts;
+    uint32_t assist_cut;
+    uint32_t chunks;        /* output packets sent */
+    uint32_t late_ticks;    /* playback ticks that ran more than one chunk late */
+    uint64_t last_lat_ns;   /* cause to first alert audio sent, last SAFETY alert */
+    uint64_t max_lat_ns;
+    uint64_t sum_lat_ns;
+} cab_status_t;
+
+/* cabaudio: queue a pre-rendered clip at a level */
+#define CAB_DCMD_PLAY __DIOT(_DCMD_MISC, 0x50, cab_play_t)
+/* cabaudio: drop everything queued at a level (int32_t) */
+#define CAB_DCMD_FLUSH __DIOT(_DCMD_MISC, 0x51, int32_t)
+/* cabaudio: counters */
+#define CAB_DCMD_STATUS __DIOF(_DCMD_MISC, 0x52, cab_status_t)
+
+/* write() on /dev/cabaudio queues raw PCM (CAB_RATE, mono, 16-bit) at the
+ * ASSIST level: that is how brain speaks. */
+
+/* Pulse codes used inside the processes */
+#define PULSE_TICK (_PULSE_CODE_MINAVAIL + 0)
+#define PULSE_VBUS (_PULSE_CODE_MINAVAIL + 1)
+#define PULSE_KICK (_PULSE_CODE_MINAVAIL + 2)
+
+/* Priorities (SCHED_FIFO unless noted) */
+#define PRIO_GUARDIAN 50
+#define PRIO_CABAUDIO 45
+#define PRIO_VBUSD 40
+
+#endif

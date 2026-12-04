@@ -17,6 +17,7 @@ import socket
 import struct
 import subprocess
 import sys
+import time
 import wave
 
 PCM_MAGIC = b"VA"
@@ -52,6 +53,16 @@ def open_player(player, rate, ch, bits):
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
 
+def write_wav(path, fmt, saved):
+    rate, ch, bits = fmt
+    with wave.open(path, "wb") as w:
+        w.setnchannels(ch)
+        w.setsampwidth(bits // 8)
+        w.setframerate(rate)
+        w.writeframes(bytes(saved))
+    print(f"playout: wrote {path} ({len(saved)} bytes)", file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -59,6 +70,8 @@ def main():
     ap.add_argument("--player", choices=["aplay", "pw-play"], default="aplay")
     ap.add_argument("--save", help="write received PCM to this WAV instead of playing")
     ap.add_argument("--once", action="store_true", help="exit after the first stream")
+    ap.add_argument("--seconds", type=float, default=0,
+                    help="with --save: stop after this many seconds of a continuous stream")
     a = ap.parse_args()
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -77,7 +90,11 @@ def main():
         kind = msg[0]
         if kind == "start":
             _, seq, rate, ch, bits = msg
+            if fmt == (rate, ch, bits):
+                next_seq = seq + 1  # a continuous stream repeats START as a beacon
+                continue
             fmt = (rate, ch, bits)
+            t_start = time.monotonic()
             saved = bytearray()
             next_seq = seq + 1
             print(f"playout: stream {rate} Hz {ch} ch {bits}-bit", file=sys.stderr)
@@ -90,17 +107,16 @@ def main():
             next_seq = seq + 1
             if a.save:
                 saved += pcm
+                if a.seconds and time.monotonic() - t_start >= a.seconds:
+                    write_wav(a.save, fmt, saved)
+                    return 0
             elif proc:
                 proc.stdin.write(pcm)
+                proc.stdin.flush()
         elif kind == "end" and fmt:
             rate, ch, bits = fmt
             if a.save:
-                with wave.open(a.save, "wb") as w:
-                    w.setnchannels(ch)
-                    w.setsampwidth(bits // 8)
-                    w.setframerate(rate)
-                    w.writeframes(bytes(saved))
-                print(f"playout: wrote {a.save} ({len(saved)} bytes)", file=sys.stderr)
+                write_wav(a.save, fmt, saved)
             elif proc:
                 proc.stdin.close()
                 proc.wait()

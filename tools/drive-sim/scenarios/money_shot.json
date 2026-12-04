@@ -22,7 +22,7 @@
     {"t": 90,   "speed_kmh": 100, "brake_pct": 0,  "lead_kmh": 100, "lead_m": 80}
   ],
   "events": [
-    {"t": 20, "mark": "say: Hey CoDriver, how long can I still drive?"},
+    {"t": 20, "mark": "say: Loomy, how long can I still drive?"},
     {"t": 34, "mark": "truth: hazard lead vehicle hard brake"},
     {"t": 60, "mark": "truth: hazard cleared"}
   ]

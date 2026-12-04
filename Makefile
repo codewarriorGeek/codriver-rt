@@ -8,8 +8,10 @@ DUTYLOG := src/dutylog/dutylog.c src/dutylog/dutylog.h src/dutylog/sha256.c src/
 VBUS := src/vbus/j1939.c src/vbus/j1939.h
 AUDIO := src/audio/pcm_wire.c src/audio/pcm_wire.h
 VOICED := src/voiced/wake.c src/voiced/wake.h src/voiced/endpoint.c src/voiced/endpoint.h
+SAFETY := src/vbus/vstate.c src/vbus/vstate.h src/guardian/hazard.c src/guardian/hazard.h \
+          src/cabaudio/arbiter.c src/cabaudio/arbiter.h src/audio/wav.c src/audio/wav.h
 TESTS := $(BUILD)/test_hos $(BUILD)/test_dutylog $(BUILD)/test_j1939 $(BUILD)/test_pcm_wire \
-         $(BUILD)/test_voiced
+         $(BUILD)/test_voiced $(BUILD)/test_safety
 
 # QNX keeps sockets in libsocket: make vbusdump CC="qcc -Vgcc_ntox86_64" NETLIBS=-lsocket
 NETLIBS ?=
@@ -46,6 +48,24 @@ $(BUILD)/voiced: src/voiced/voiced.cpp $(VOICED_O) $(VOICED) $(AUDIO) | $(BUILD)
 
 voiced: $(BUILD)/voiced
 
+# The safety path, QNX only (resource managers, pulses, timers):
+#   make safety CC="qcc -Vgcc_ntox86_64" NETLIBS=-lsocket
+QFLAGS := -std=gnu11 -O2 -Wall -Wextra -Werror
+
+$(BUILD)/vbusd: src/vbus/vbusd.c src/vbus/vstate.c src/vbus/j1939.c src/hos/hos.c src/ipc/codriver_ipc.h | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^) $(NETLIBS) -lm
+
+$(BUILD)/guardian: src/guardian/guardian.c src/guardian/hazard.c src/vbus/vstate.c src/vbus/j1939.c src/ipc/codriver_ipc.h | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^) -lm
+
+$(BUILD)/cabaudio: src/cabaudio/cabaudio.c src/cabaudio/arbiter.c src/audio/wav.c src/audio/pcm_wire.c src/ipc/codriver_ipc.h | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^) $(NETLIBS)
+
+$(BUILD)/cabctl: src/cabaudio/cabctl.c src/audio/wav.c src/ipc/codriver_ipc.h | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^)
+
+safety: $(BUILD)/vbusd $(BUILD)/guardian $(BUILD)/cabaudio $(BUILD)/cabctl
+
 $(BUILD)/test_hos: tests/test_hos.c $(HOS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
@@ -61,6 +81,9 @@ $(BUILD)/test_pcm_wire: tests/test_pcm_wire.c $(AUDIO) | $(BUILD)
 $(BUILD)/test_voiced: tests/test_voiced.c $(VOICED) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
+$(BUILD)/test_safety: tests/test_safety.c $(SAFETY) $(VBUS) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
+
 $(BUILD):
 	mkdir -p $@
 
@@ -71,4 +94,4 @@ test: $(TESTS)
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all test clean vbusdump sayout voiced
+.PHONY: all test clean vbusdump sayout voiced safety

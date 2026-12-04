@@ -1,0 +1,16 @@
+{"ev":"vbusd_ready","path":"/dev/vehicle","udp":47100,"prio":40}
+{"ev":"mark","t_sim":20.00,"text":"say: Loomy, how long can I still drive?"}
+{"ev":"mark","t_sim":34.00,"text":"truth: hazard lead vehicle hard brake"}
+{"ev":"mark","t_sim":60.00,"text":"truth: hazard cleared"}
+{"ev":"guardian_ready","prio":50,"tick_ms":10,"ttc_on":2.7,"audio":true}
+{"ev":"fcw","t_sim":35.70,"ttc":2.63,"speed":100.0,"lead_m":38.0,"lead_kmh":48.0,"decide_us":35.5,"request_us":227.7}
+{"ev":"workload","level":"high"}
+{"ev":"fcw_clear","t_sim":39.90,"ttc":4.15}
+{"ev":"workload","level":"low"}
+{"ev":"vehicle_data","state":"stale"}
+{"ev":"cabaudio_ready","path":"/dev/cabaudio","clips":5,"speaker":"10.0.2.2:47200","prio":45}
+{"ev":"play","level":"SAFETY","clip":"fcw","cut":"","lat_us":383.2}
+speed 100.0 km/h  rpm 1400  brake 0.0%  accel 0.10 m/s2  lead 80 m at 100 km/h  ttc -  duty driving  frames 11705  bad 0  gaps 0
+playing idle  queued safety 0 compliance 0 assist 0  alerts 1  preempts 0  assist_cut 0  chunks 5762  late_ticks 0  alert latency last 383.2 us max 383.2 us mean 383.2 us  clips 5
+## host capture of the speaker stream (playout.py --save, 92 s), compared with assets/alerts/fcw.wav
+capture 92.0 s; alert at 35.62 s of capture; intact True
