@@ -1,0 +1,61 @@
+# Glossary
+
+Plain-language meanings of the QNX, trucking and tooling terms used in this
+repository. Written for readers who know software but not QNX or trucks.
+
+## QNX
+
+| Term | Meaning |
+|---|---|
+| **QNX** | A real-time operating system used in cars, medical devices and industrial machines. It is built so that the most important task always gets the CPU when it needs it. CoDriver RT runs on QNX 8.0. |
+| **SDP** | QNX Software Development Platform: the toolkit installed on a development PC to build programs for QNX. |
+| **qcc / q++** | The QNX C and C++ compilers (wrappers around GCC). `qcc -Vgcc_ntox86_64` builds for 64-bit x86 QNX. |
+| **Microkernel** | QNX keeps the kernel tiny. Drivers, file systems and services run as ordinary separate programs, so one crashing does not take down the others, and it can be restarted. |
+| **Message passing** (`MsgSend`, `MsgReceive`, `MsgReply`) | How QNX programs talk to each other: the client sends a message and waits; the server receives it, does the work and replies. Almost everything in QNX, including file access, is built on this. |
+| **Priority inheritance** | When a high-priority program sends a message to a lower-priority server, the server thread temporarily runs at the sender's priority. An urgent request is never stuck behind less important work. `pidin` shows vbusd and cabaudio serving guardian at priority 50. |
+| **Resource manager** | A program that appears as a path in the file system, such as `/dev/vehicle`. Other programs use normal file calls (`open`, `read`, `write`) on it, and QNX turns those calls into messages to the resource manager. |
+| **devctl** | "Device control": a command sent to a resource manager through an open file, for example "give me the vehicle state" or "play the collision alert". |
+| **Pulse** | A tiny one-way QNX notification (a few bytes, no reply). vbusd pulses guardian after every vehicle frame. |
+| **`MsgDeliverEvent` / `MsgRegisterEvent`** | How a server notifies a client (for example with a pulse). In QNX 8 the client must first register the event with the kernel, so a different server cannot send it fake notifications. |
+| **Timer pulse** | A pulse sent by a kernel timer at a fixed interval (`timer_create` with `SIGEV_PULSE`): every 10 ms for guardian, every 20 ms for the speaker. |
+| **Channel / connection** | The endpoints of QNX message passing: a server creates a channel, a client attaches a connection to it. |
+| **SCHED_FIFO** | Strict priority scheduling: the highest-priority ready thread runs until it finishes or waits. guardian 50, cabaudio 45, vbusd 40. |
+| **SCHED_SPORADIC** | Priority with a CPU budget: voiced may use 60 ms of CPU in every 100 ms at priority 15, then drops to priority 5 until the budget refills, so speech recognition can never hog the CPU. |
+| **`mlockall`** | Keeps all of a program's memory in RAM, so nothing on the alert path waits for memory to be loaded. |
+| **secpol** | QNX security policy: rules that say what each program may do (open which paths, use the network, change priorities). CoDriver RT will use it to keep the AI away from the vehicle bus and the network. |
+| **`pidin`** | The QNX process and thread viewer, like Task Manager. It shows each thread's priority and state. |
+| **`slay`** | The QNX command to stop a running program by name. |
+| **`procnto`** | The QNX kernel and process manager. |
+| **QEMU / KVM** | The virtual machine software used to run QNX on the development laptop. Timings measured in it show how the design behaves; a given truck computer would have its own numbers. |
+
+## Trucking and vehicle data
+
+| Term | Meaning |
+|---|---|
+| **J1939** | The data standard trucks use on their CAN bus (speed, engine, brakes, radar). vbusd decodes it. |
+| **CAN bus** | The wiring network that a vehicle's computers use to talk to each other. |
+| **PGN** | Parameter Group Number: identifies which kind of J1939 message a frame carries. |
+| **HOS** | Hours of Service: the US federal (FMCSA) limits on how long a truck driver may drive and work before resting (11 hours driving, 14-hour window, 30-minute break, 60/70-hour week). |
+| **FMCSA** | The US Federal Motor Carrier Safety Administration, which sets the HOS rules. |
+| **ELD** | Electronic Logging Device: records a driver's duty status for HOS. Our duty log is hash-chained so edits are detectable. |
+| **TTC** | Time to collision: the gap to the vehicle ahead divided by the closing speed. |
+| **FCW** | Forward collision warning: the alert raised when TTC drops below 2.7 seconds. |
+
+## Speech and AI
+
+| Term | Meaning |
+|---|---|
+| **ASR** | Automatic speech recognition (speech to text). CoDriver RT uses NVIDIA Parakeet. |
+| **VAD** | Voice activity detection: tells speech from silence and noise. CoDriver RT uses Silero VAD. |
+| **TTS** | Text to speech. The voice is Phonon (Trevor). |
+| **Wake word** | The name that makes the assistant listen: "Loomy". |
+| **LLM** | Large language model; here a small one (Qwen3.5 2B) running on QNX, with no network. |
+| **PCM** | Raw, uncompressed audio samples. |
+
+## Tooling
+
+| Term | Meaning |
+|---|---|
+| **ASan** (AddressSanitizer) | A compiler mode that catches memory mistakes at run time: reading past the end of a buffer, using freed memory, leaks. |
+| **UBSan** (UndefinedBehaviorSanitizer) | A compiler mode that catches operations C leaves undefined, such as integer overflow or misaligned pointers. "Clean under ASan/UBSan" means the host tests ran with both on and nothing was found. |
+| **Host tests** | Tests of the pure logic, run on the Linux development machine (`make test`). The same code runs on QNX. |
