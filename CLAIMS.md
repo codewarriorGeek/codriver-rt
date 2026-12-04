@@ -22,13 +22,13 @@ Target: QNX 8.0 (SDP 8.0, Build 141) on QEMU x86_64, 4 CPUs, 6 GB RAM, built wit
 | Response time, end of speech to first word of the answer | about 3.5 to 4 s (single runs) | same | `docs/evidence/G6-brain/voice_loop_money_shot_qnx.log` |
 | Crashed safety monitor recovers fast | guardian killed with SIGSEGV mid-drive: restarted after 1 ms, ready 48 ms after the crash; the collision warning 15 s later fired normally (137 µs) | `tools/qnx/stack_up.sh`, then `slay -s SIGSEGV guardian` during `drivesim.py money_shot` | `docs/evidence/G7-warden/fault_money_shot_qnx.log` |
 | Crashed assistant recovers | brain killed mid-answer: back in 12.9 s (model reload), "Assistant restarted" spoken; safety path unaffected | same run | same file |
+| Assistant sandboxed by the QNX security policy | running brain refused 400 of 400 forbidden actions (CAN send, network, start a program, signal guardian; 100 each); without the policy 400 of 400 got through | `tools/qnx/secure_rebuild.sh`, then `ask --probe 100` | `docs/evidence/G8-secpol/probe_results.txt` |
+| Normal operation under the policy | voice run 3 of 3 answered, collision warning 216 µs, guardian crash recovered in 48 ms | `tools/demo/drive_and_talk.py` on the secure image | `docs/evidence/G8-secpol/voice_loop_and_crash_under_policy.log` |
 | Voice-out stream QNX to host | 276 packets, 0 lost, byte-for-byte identical | see `docs/G2-voiceout-on-qnx.md` | `docs/G2-voiceout-on-qnx.md` |
 
 ## Planned (not yet measured; do not quote until moved up)
 
 - Safety alert preempts the assistant in under X ms in N of N runs, with a latency histogram, including under full CPU load.
-- The AI process attempts N writes to the vehicle bus and the security policy refuses N of N.
-- The assistant process is killed and the safety alert still fires; restart time measured.
 - Replay of a real public truck J1939/CAN log through the bus manager.
 - Word accuracy on speech mixed with real truck cab noise recordings.
 

@@ -8,6 +8,8 @@
  *
  *   devctl VBUS_DCMD_GET_STATE   a copy of vstate_t
  *   devctl VBUS_DCMD_NOTIFY      register a pulse, delivered after every frame
+ *   devctl VBUS_DCMD_SEND_CAN    transmit a frame: only for types the security
+ *                                policy grants "vehicle send" (no assistant type)
  *   read                         one line of text (cat /dev/vehicle)
  *   write                        refused: nothing writes to the vehicle
  *
@@ -30,6 +32,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#include <secpol/secpol.h>
+
 #include "../hos/hos.h"
 #include "../ipc/codriver_ipc.h"
 #include "j1939.h"
@@ -47,7 +51,8 @@ typedef struct {
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; /* priority inheritance by default */
 static vstate_t state;
 static sub_t subs[MAX_SUBS];
-static unsigned long n_bad, n_gaps, n_pulses;
+static unsigned long n_bad, n_gaps, n_pulses, n_tx_ok, n_tx_refused;
+static secpol_permission_t *perm_send; /* custom permission: vehicle send */
 
 static uint64_t mono_ns(void)
 {
@@ -228,6 +233,27 @@ static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb)
         memset(&msg->o, 0, sizeof msg->o);
         return _RESMGR_PTR(ctp, &msg->o, sizeof msg->o);
     }
+    case VBUS_DCMD_SEND_CAN: {
+        if (msg->i.nbytes < sizeof(vbus_can_tx_t))
+            return EINVAL;
+        vbus_can_tx_t tx;
+        memcpy(&tx, _DEVCTL_DATA(msg->i), sizeof tx);
+        /* the security policy decides who may put frames on the bus */
+        if (!perm_send || secpol_check_permission(&ctp->info, secpol_type_id(), perm_send) != 0) {
+            n_tx_refused++;
+            printf("{\"ev\":\"can_tx_refused\",\"pid\":%d,\"can_id\":\"%08X\",\"refused\":%lu}\n",
+                   ctp->info.pid, tx.can_id, n_tx_refused);
+            fflush(stdout);
+            return EPERM;
+        }
+        n_tx_ok++;
+        /* the VM has no CAN controller: an allowed frame is only logged */
+        printf("{\"ev\":\"can_tx\",\"pid\":%d,\"can_id\":\"%08X\",\"allowed\":%lu}\n", ctp->info.pid, tx.can_id,
+               n_tx_ok);
+        fflush(stdout);
+        memset(&msg->o, 0, sizeof msg->o);
+        return _RESMGR_PTR(ctp, &msg->o, sizeof msg->o);
+    }
     default:
         return ENOSYS;
     }
@@ -254,6 +280,7 @@ int main(int argc, char **argv)
         }
     }
     set_fifo(PRIO_VBUSD);
+    perm_send = secpol_get_permission(NULL, "vehicle", "send", 0);
 
     dispatch_t *dpp = dispatch_create();
     if (!dpp) {
@@ -278,8 +305,11 @@ int main(int argc, char **argv)
 
     pthread_t th;
     pthread_create(&th, NULL, rx_thread, NULL);
-    printf("{\"ev\":\"vbusd_ready\",\"path\":\"%s\",\"udp\":%d,\"prio\":%d}\n", VBUS_PATH,
-           udp_port, PRIO_VBUSD);
+    uint32_t pid_ = 0;
+    int pol = secpol_get_policy_id(&pid_) == 0 && pid_ != SECPOL_POLICY_ID_NO_POLICY;
+    printf("{\"ev\":\"vbusd_ready\",\"path\":\"%s\",\"udp\":%d,\"prio\":%d,\"secpol\":%s,\"type\":%s}\n",
+           VBUS_PATH, udp_port, PRIO_VBUSD, pol ? "true" : "false",
+           pol && secpol_get_type_name(NULL, secpol_type_id()) ? "\"set\"" : "null");
     fflush(stdout);
 
     dispatch_context_t *ctp = dispatch_context_alloc(dpp);

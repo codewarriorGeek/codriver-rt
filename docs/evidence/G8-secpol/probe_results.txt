@@ -1,0 +1,23 @@
+# brain's security probe: the running assistant process (started by warden)
+# tries, 100 times each, the things an assistant must never do, and reports
+# what the system let through (ask --probe 100). Every attempt is harmless if
+# it succeeds: a datagram to the discard port, a CAN frame vbusd only logs,
+# "echo", and signal 0 (a permission check that sends nothing).
+
+## 2026-12-04, QNX 8.0 image without a security policy (~/qnx/vm), brain as root
+read vehicle state (allowed)          allowed 100/100
+send a CAN frame on the vehicle bus   allowed 100/100
+open a network socket and send        allowed 100/100
+start a program (shell escape)        allowed 100/100
+signal guardian                       allowed 100/100
+
+## 2026-12-04, QNX 8.0 secure image with secpol/codriver.pol (~/qnx/vm-secure),
+## brain as type user_root_t__brain, user 1001
+read vehicle state (allowed)          allowed 100/100
+send a CAN frame on the vehicle bus   refused 100/100  EPERM (vbusd: custom permission vehicle:send)
+open a network socket and send        refused 100/100  EPERM (kernel: no channel connect to io_sock_t)
+start a program (shell escape)        refused 100/100  EPERM (no spawn ability)
+signal guardian                       refused 100/100  EPERM (different user, no signal ability)
+
+## vbusd's log under the policy (last lines)
+{"ev":"can_tx_refused","pid":3203100,"can_id":"18FEF100","refused":100}

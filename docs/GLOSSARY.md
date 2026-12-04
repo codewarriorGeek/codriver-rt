@@ -23,6 +23,14 @@ repository. Written for readers who know software but not QNX or trucks.
 | **SCHED_SPORADIC** | Priority with a CPU budget: voiced may use 60 ms of CPU in every 100 ms at priority 15, then drops to priority 5 until the budget refills, so speech recognition can never hog the CPU. |
 | **`mlockall`** | Keeps all of a program's memory in RAM, so nothing on the alert path waits for memory to be loaded. |
 | **secpol** | QNX security policy: rules that say what each program may do (open which paths, use the network, change priorities). CoDriver RT will use it to keep the AI away from the vehicle bus and the network. |
+| **Security type** | secpol's label for a process (for example `user_root_t__brain`). Rules are written per type, and the kernel checks them. warden launches each service as its own type. |
+| **Ability** | A privileged operation in QNX (map executable memory, create a public channel, start a program, set a user ID...). Under a security policy a process has only the abilities its type is granted, even as root. |
+| **`nonroot`** | In a policy, marks abilities a type keeps when it runs as an ordinary (non-root) user. brain runs as user 1001 with only these. |
+| **Channel connect rule** | Which types a process may open a connection to. brain may connect to vbusd, cabaudio, guardian, hosd and ttsd, and to nothing else, not even the network stack. |
+| **Custom permission** | A permission a resource manager defines and checks itself (`secpol_check_permission`); vbusd's "vehicle send" decides who may put a frame on the bus. |
+| **`secpolgenerate`** | QNX's policy generator: on a development image it watches what every process does and writes a policy that allows exactly that. |
+| **Develop / secure image** | A develop image runs secpolgenerate to learn; a secure image enforces a compiled policy (`secpolcompile`, loaded at boot by `secpolpush`). |
+| **Privilege-gain check** | secpolcompile refuses a policy in which a type could switch to a more privileged type, so a login service cannot be used to gain extra rights. |
 | **`pidin`** | The QNX process and thread viewer, like Task Manager. It shows each thread's priority and state. |
 | **`name_attach` / `name_open`** | QNX's way to give a message channel a name (here `codriver/guardian`) so another process can find it and send to it. |
 | **Death pulse** | A notification the QNX process manager sends when a process dies (`procmgr_event_notify_add`); warden uses it to restart a crashed service at once. |

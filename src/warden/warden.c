@@ -5,8 +5,10 @@
  * Services come from a config file, one per line, started in order; warden
  * waits for each to report ready before starting the next:
  *
- *   name | ready marker | command line
- *   brain | brain_ready | /data/codriver/brain -m /data/models/qwen35-2b-q4_k_m.gguf
+ *   name[:uid] | ready marker | command line
+ *   brain:1001 | brain_ready | /data/codriver/brain -m /data/models/qwen35-2b-q4_k_m.gguf
+ *
+ * With ":uid" the service runs as that unprivileged user.
  *
  * A service is ready when its log (/tmp/<name>.log, its stdout and stderr)
  * shows the marker after the latest start.
@@ -39,6 +41,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#include <secpol/secpol.h>
+
 #include "../cabaudio/arbiter.h"
 #include "../ipc/codriver_ipc.h"
 
@@ -49,6 +53,7 @@ extern char **environ;
 
 typedef struct {
     char name[32];
+    int uid;             /* run as this user, -1: as warden's user */
     char ready[64];
     char cmd[512];
     pid_t pid;
@@ -98,6 +103,12 @@ static int load(const char *path)
         svc_t *s = &svc[n_svc++];
         memset(s, 0, sizeof *s);
         snprintf(s->name, sizeof s->name, "%s", trim(l));
+        s->uid = -1;
+        char *colon = strchr(s->name, ':'); /* "brain:1001": run as user 1001 */
+        if (colon) {
+            *colon = '\0';
+            s->uid = atoi(colon + 1);
+        }
         snprintf(s->ready, sizeof s->ready, "%s", trim(a + 1));
         snprintf(s->cmd, sizeof s->cmd, "%s", trim(b + 1));
     }
@@ -138,16 +149,33 @@ static int start(svc_t *s)
     sp.sched_priority = 10;
     posix_spawnattr_setschedpolicy(&at, SCHED_RR);
     posix_spawnattr_setschedparam(&at, &sp);
-    posix_spawnattr_setflags(&at, POSIX_SPAWN_SETSCHEDULER | POSIX_SPAWN_SETSCHEDPARAM);
+    /* with a security policy in force, each service runs as its own type,
+     * derived from warden's type and the service name (brain -> brain_t);
+     * without a policy this does nothing */
+    if (secpol_posix_spawnattr_settypeid(NULL, &at, s->name, 0) == -1 && errno != ENOTSUP)
+        fprintf(stdout, "{\"ev\":\"type_failed\",\"name\":\"%s\",\"error\":\"%s\"}\n", s->name, strerror(errno));
+    /* QNX's own spawn flags (POSIX_SPAWN_SETCRED is 0x80000) do not fit in
+     * the POSIX short flags: use the extended flags, keeping any already set */
+    uint32_t flags = 0;
+    posix_spawnattr_getxflags(&at, &flags);
+    flags |= POSIX_SPAWN_SETSCHEDULER | POSIX_SPAWN_SETSCHEDPARAM;
+    if (s->uid >= 0) {
+        /* an unprivileged user: it keeps only what the security policy grants */
+        posix_spawnattr_setcred(&at, (uid_t)s->uid, (gid_t)s->uid);
+        flags |= POSIX_SPAWN_SETCRED;
+    }
+    posix_spawnattr_setxflags(&at, flags);
     int rc = posix_spawn(&s->pid, argv[0], &fa, &at, argv, environ);
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&at);
     if (fd >= 0)
         close(fd);
     if (rc) {
-        fprintf(stdout, "{\"ev\":\"spawn_failed\",\"name\":\"%s\",\"error\":\"%s\"}\n", s->name, strerror(rc));
+        fprintf(stdout, "{\"ev\":\"spawn_failed\",\"name\":\"%s\",\"error\":\"%s\",\"retry_ms\":5000}\n", s->name,
+                strerror(rc));
         fflush(stdout);
         s->pid = 0;
+        s->hold_until = now_ms() + 5000; /* do not spin on a spawn that keeps failing */
         return -1;
     }
     s->is_ready = 0;

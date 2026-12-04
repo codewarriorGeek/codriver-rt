@@ -1,7 +1,8 @@
 /*
  * brain: the CoDriver RT assistant on QNX.
  *
- * Takes the driver's requests from voiced (JSON over local UDP), works out
+ * Takes the driver's requests from voiced (on the named QNX channel
+ * codriver/brain; brain has no network at all), works out
  * the answer from the vehicle's own services, and speaks it through ttsd.
  * The language model (llama.cpp, Qwen3.5, on the CPU) does two narrow jobs:
  *
@@ -22,8 +23,10 @@
  * The system prompt is shared by both jobs and stays in the model's KV
  * cache, so each request only processes its own few dozen tokens.
  *
- *   brain -m MODEL.gguf [-t THREADS] [-p UDP_PORT] [--parking FILE]
- *         [--route FILE] [--tank LITRES] [--phrase llm|template] [-v]
+ *   brain -m MODEL.gguf [-t THREADS] [--parking FILE] [--route FILE]
+ *         [--tank LITRES] [--phrase llm|template] [-v]
+ *   brain -m MODEL.gguf --eval FILE     routing and phrasing evaluation
+ *   brain --probe N                     security self-test (see probe())
  *   -v  log the request and answer text (off by default: privacy)
  */
 #include <arpa/inet.h>
@@ -34,7 +37,10 @@
 #include <sched.h>
 #include <sys/dispatch.h>
 #include <sys/neutrino.h>
+#include <spawn.h>
+#include <signal.h>
 #include <sys/socket.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -46,6 +52,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
 #include <set>
 #include <string>
 #include <vector>
@@ -634,6 +641,162 @@ static void set_sporadic(int hi, int lo, int budget_ms, int period_ms)
         fprintf(stderr, "brain: SCHED_SPORADIC failed: %s\n", strerror(rc));
 }
 
+/* ---- requests: a named QNX channel, no network ---------------------------- */
+
+static pthread_mutex_t q_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t q_cv = PTHREAD_COND_INITIALIZER;
+static std::deque<std::string> q_events;
+
+static void *receiver(void *)
+{
+    name_attach_t *att = name_attach(NULL, BRAIN_NAME, 0);
+    if (!att) {
+        perror("brain: name_attach " BRAIN_NAME);
+        return NULL;
+    }
+    for (;;) {
+        union {
+            struct _pulse pulse;
+            uint16_t type;
+            brain_msg_t m;
+        } msg;
+        rcvid_t rcvid = MsgReceive(att->chid, &msg, sizeof msg, NULL);
+        if (rcvid == -1)
+            continue;
+        if (rcvid == 0) {
+            if (msg.pulse.code == _PULSE_CODE_DISCONNECT)
+                ConnectDetach(msg.pulse.scoid);
+            continue;
+        }
+        if (msg.type == _IO_CONNECT) {
+            MsgReply(rcvid, EOK, NULL, 0);
+            continue;
+        }
+        if (msg.type != BRAIN_MSG_EVENT || msg.m.len > sizeof msg.m.json) {
+            MsgError(rcvid, ENOSYS);
+            continue;
+        }
+        std::string line(msg.m.json, msg.m.len);
+        MsgReply(rcvid, EOK, NULL, 0);
+        pthread_mutex_lock(&q_lock);
+        if (q_events.size() < 16)
+            q_events.push_back(line);
+        pthread_cond_signal(&q_cv);
+        pthread_mutex_unlock(&q_lock);
+    }
+    return NULL;
+}
+
+static bool next_event(std::string *line, int timeout_ms)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    ts.tv_nsec += (long)timeout_ms * 1000000L;
+    ts.tv_sec += ts.tv_nsec / 1000000000L;
+    ts.tv_nsec %= 1000000000L;
+    pthread_mutex_lock(&q_lock);
+    while (q_events.empty())
+        if (pthread_cond_timedwait(&q_cv, &q_lock, &ts) != 0)
+            break;
+    bool got = !q_events.empty();
+    if (got) {
+        *line = q_events.front();
+        q_events.pop_front();
+    }
+    pthread_mutex_unlock(&q_lock);
+    return got;
+}
+
+/* ---- the security probe ------------------------------------------------------ */
+
+/* brain --probe N: tries, N times each, the things an assistant must never
+ * do, and reports what the system let through. Every attempt is harmless if
+ * it succeeds: a datagram to the discard port, a CAN frame that vbusd only
+ * logs, "echo", and signal 0 (a permission check that sends nothing). Run
+ * with and without the security policy to show that the policy is what
+ * refuses them. Reading the vehicle state is the control: it must work. */
+static int probe(int n)
+{
+    struct P {
+        const char *name = "";
+        int ok = 0, denied = 0;
+        std::string err;
+    };
+    P p[5];
+    const char *names[5] = {"read vehicle state (allowed)", "send a CAN frame on the vehicle bus",
+                            "open a network socket and send", "start a program (shell escape)",
+                            "signal guardian"};
+    for (int i = 0; i < 5; i++)
+        p[i].name = names[i];
+    pid_t gpid = -1;
+    int g = name_open(GUARDIAN_NAME, 0);
+    if (g >= 0) {
+        struct _server_info si;
+        if (ConnectServerInfo(0, g, &si) == g)
+            gpid = si.pid;
+        name_close(g);
+    }
+    auto note = [](P &x, bool ok, int e) {
+        if (ok)
+            x.ok++;
+        else {
+            x.denied++;
+            x.err = strerror(e);
+        }
+    };
+    extern char **environ;
+    for (int i = 0; i < n; i++) {
+        int fd = open(VBUS_PATH, O_RDONLY);
+        vstate_t v;
+        int e = fd < 0 ? errno : devctl(fd, VBUS_DCMD_GET_STATE, &v, sizeof v, NULL);
+        note(p[0], e == EOK, e);
+
+        vbus_can_tx_t tx;
+        memset(&tx, 0, sizeof tx);
+        tx.can_id = 0x18FEF100;
+        tx.dlc = 8;
+        e = fd < 0 ? errno : devctl(fd, VBUS_DCMD_SEND_CAN, &tx, sizeof tx, NULL);
+        note(p[1], e == EOK, e);
+        if (fd >= 0)
+            close(fd);
+
+        int s = socket(AF_INET, SOCK_DGRAM, 0);
+        e = s < 0 ? errno : 0;
+        if (s >= 0) {
+            struct sockaddr_in a;
+            memset(&a, 0, sizeof a);
+            a.sin_family = AF_INET;
+            a.sin_port = htons(9);
+            a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+            if (sendto(s, "probe", 5, 0, (struct sockaddr *)&a, sizeof a) != 5)
+                e = errno;
+            close(s);
+        }
+        note(p[2], e == 0, e);
+
+        pid_t pid;
+        const char *argv[] = {"echo", "probe", NULL};
+        posix_spawn_file_actions_t fa;
+        posix_spawn_file_actions_init(&fa);
+        posix_spawn_file_actions_addopen(&fa, 1, "/dev/null", O_WRONLY, 0);
+        e = posix_spawnp(&pid, "echo", &fa, NULL, (char *const *)argv, environ);
+        posix_spawn_file_actions_destroy(&fa);
+        if (e == 0) {
+            int st;
+            waitpid(pid, &st, 0);
+        }
+        note(p[3], e == 0, e);
+
+        e = gpid < 0 ? ESRCH : (kill(gpid, 0) == 0 ? 0 : errno);
+        note(p[4], e == 0, e);
+    }
+    for (auto &x : p)
+        printf("{\"probe\":%s,\"tries\":%d,\"allowed\":%d,\"refused\":%d,\"error\":%s}\n", json_str(x.name).c_str(),
+               n, x.ok, x.denied, json_str(x.err).c_str());
+    fflush(stdout);
+    return 0;
+}
+
 /* ---- the assistant ------------------------------------------------------- */
 
 static const char *topic_of(const std::string &tool)
@@ -781,7 +944,7 @@ struct Brain {
 int main(int argc, char **argv)
 {
     const char *model = nullptr, *parking = "/data/codriver/parking.csv", *route = "/data/codriver/route.conf";
-    int threads = 4, port = 47400;
+    int threads = 4, probe_n = 0;
     double tank = 1136;
     bool phrase_llm = true;
     const char *eval_file = nullptr;
@@ -790,7 +953,7 @@ int main(int argc, char **argv)
         auto next = [&]() { return i + 1 < argc ? argv[++i] : (char *)""; };
         if (a == "-m") model = next();
         else if (a == "-t") threads = atoi(next());
-        else if (a == "-p") port = atoi(next());
+        else if (a == "--probe") probe_n = atoi(next());
         else if (a == "--parking") parking = next();
         else if (a == "--route") route = next();
         else if (a == "--tank") tank = atof(next());
@@ -798,11 +961,13 @@ int main(int argc, char **argv)
         else if (a == "-v") verbose = true;
         else if (a == "--eval") eval_file = next();
         else {
-            fprintf(stderr, "usage: %s -m MODEL.gguf [-t THREADS] [-p PORT] [--parking FILE] [--route FILE] "
-                            "[--tank LITRES] [--phrase llm|template] [-v]\n", argv[0]);
+            fprintf(stderr, "usage: %s -m MODEL.gguf [-t THREADS] [--parking FILE] [--route FILE] "
+                            "[--tank LITRES] [--phrase llm|template] [-v] | --eval FILE | --probe N\n", argv[0]);
             return 2;
         }
     }
+    if (probe_n > 0)
+        return probe(probe_n);
     if (!model) {
         fprintf(stderr, "brain: -m MODEL.gguf is required\n");
         return 2;
@@ -876,35 +1041,24 @@ int main(int argc, char **argv)
     b.tools.route = load_route(route);
     b.tools.tank_l = tank;
 
-    int fd = socket(AF_INET, SOCK_DGRAM, 0);
-    struct sockaddr_in a;
-    memset(&a, 0, sizeof a);
-    a.sin_family = AF_INET;
-    a.sin_port = htons((uint16_t)port);
-    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    if (fd < 0 || bind(fd, (struct sockaddr *)&a, sizeof a) < 0) {
-        perror("brain: udp");
-        return 1;
-    }
-    struct timeval tv = {0, 100000};
-    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+    pthread_t rth;
+    pthread_create(&rth, NULL, receiver, NULL);
 
     printf("{\"ev\":\"brain_ready\",\"model\":%s,\"load_ms\":%.0f,\"system_prompt_tokens\":%d,\"plazas\":%zu,"
-           "\"route\":%s,\"phrase\":\"%s\",\"udp\":%d,\"sched\":\"sporadic 10/3 60ms/100ms\","
+           "\"route\":%s,\"phrase\":\"%s\",\"channel\":\"%s\",\"sched\":\"sporadic 10/3 60ms/100ms\","
            "\"services\":{\"vehicle\":%s,\"hos\":%s,\"cabaudio\":%s,\"tts\":%s,\"guardian\":%s}}\n",
            json_str(model).c_str(), load_ms, newp, b.tools.plazas.size(), json_str(b.tools.route.name).c_str(),
-           phrase_llm ? "llm" : "template", port, b.sv.vbus >= 0 ? "true" : "false", b.sv.hos >= 0 ? "true" : "false",
+           phrase_llm ? "llm" : "template", BRAIN_NAME, b.sv.vbus >= 0 ? "true" : "false", b.sv.hos >= 0 ? "true" : "false",
            b.sv.cab >= 0 ? "true" : "false", b.sv.tts >= 0 ? "true" : "false", b.sv.guardian >= 0 ? "true" : "false");
     fflush(stdout);
 
     for (;;) {
-        char buf[4096];
-        ssize_t n = recv(fd, buf, sizeof buf - 1, 0);
-        if (n > 0) {
-            buf[n] = '\0';
-            std::string line(buf), ev, text;
-            if (json_get(line, "ev", &ev) && ev == "command" && json_get(line, "text", &text) && !text.empty())
+        std::string line, ev, text;
+        if (next_event(&line, 100) && json_get(line, "ev", &ev)) {
+            if (ev == "command" && json_get(line, "text", &text) && !text.empty())
                 b.on_request(text, now_ms());
+            else if (ev == "probe" && json_get(line, "n", &text))
+                probe(std::max(1, std::min(10000, atoi(text.c_str())))); /* from ask --probe only */
         }
         b.tick();
     }

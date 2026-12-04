@@ -117,6 +117,27 @@ typedef struct {
     double ttc;             /* s, -1 if none */
 } guardian_state_t;
 
+/* brain: takes requests on a named channel (name_open(BRAIN_NAME, 0), then
+ * MsgSend), so brain needs no network at all and the security policy can
+ * deny it every socket. The payload is voiced's JSON event line. */
+#define BRAIN_NAME "codriver/brain"
+#define BRAIN_MSG_EVENT 0x1101
+typedef struct {
+    uint16_t type;          /* BRAIN_MSG_EVENT */
+    uint16_t len;           /* bytes of json */
+    char json[1020];
+} brain_msg_t;
+
+/* vbusd: transmit one CAN frame on the vehicle bus. Guarded by the custom
+ * security-policy permission "vehicle send", which no assistant type has. */
+typedef struct {
+    uint32_t can_id;
+    uint8_t dlc;
+    uint8_t data[8];
+    uint8_t pad[3];
+} vbus_can_tx_t;
+#define VBUS_DCMD_SEND_CAN __DIOT(_DCMD_MISC, 0x42, vbus_can_tx_t)
+
 /* Pulse codes used inside the processes */
 #define PULSE_TICK (_PULSE_CODE_MINAVAIL + 0)
 #define PULSE_VBUS (_PULSE_CODE_MINAVAIL + 1)

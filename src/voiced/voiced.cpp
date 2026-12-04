@@ -19,18 +19,22 @@
  * the budget is spent it drops to the low priority, below the safety path,
  * so ASR can never delay a hazard alert.
  *
- *   voiced -m parakeet.bin -v silero.bin [-p 47300] [-t 4] [-o HOST:PORT]
+ *   voiced -m parakeet.bin -v silero.bin [-p 47300] [-t 4] [-o HOST:PORT] [-b]
+ *   (-b: send events to brain on the codriver/brain channel)
  *          [-w 8000] [--once] [--no-sporadic]
  */
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <pthread.h>
 #include <sched.h>
+#include <sys/dispatch.h>
 #include <sys/socket.h>
 #include <time.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
+#include <cstddef>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -46,6 +50,7 @@ extern "C" {
 #include "endpoint.h"
 #include "wake.h"
 }
+#include "../ipc/codriver_ipc.h"
 
 static const int FRAME = 512; /* Silero window at 16 kHz: 32 ms */
 static const int RATE = 16000;
@@ -62,6 +67,8 @@ static void quiet_log(enum ggml_log_level, const char *, void *) {}
 struct Out {
     int fd = -1;
     struct sockaddr_in to {};
+    bool to_brain = false; /* -b: MsgSend to the codriver/brain channel */
+    int brain = -1;
 
     void emit(const std::string &json)
     {
@@ -69,6 +76,20 @@ struct Out {
         fflush(stdout);
         if (fd >= 0)
             sendto(fd, json.data(), json.size(), 0, (struct sockaddr *)&to, sizeof to);
+        if (to_brain) {
+            if (brain < 0)
+                brain = name_open(BRAIN_NAME, 0);
+            if (brain >= 0) {
+                brain_msg_t m;
+                m.type = BRAIN_MSG_EVENT;
+                m.len = (uint16_t)std::min(json.size(), sizeof m.json);
+                memcpy(m.json, json.data(), m.len);
+                if (MsgSend(brain, &m, offsetof(brain_msg_t, json) + m.len, NULL, 0) == -1) {
+                    name_close(brain); /* brain restarted: reconnect next time */
+                    brain = -1;
+                }
+            }
+        }
     }
 };
 
@@ -254,14 +275,14 @@ struct Voiced {
 static void usage(const char *a0)
 {
     fprintf(stderr, "usage: %s -m parakeet.bin -v silero.bin [-p PORT] [-t THREADS] "
-                    "[-o HOST:PORT] [-w FOLLOW_MS] [--once] [--no-sporadic]\n", a0);
+                    "[-o HOST:PORT] [-b] [-w FOLLOW_MS] [--once] [--no-sporadic]\n", a0);
 }
 
 int main(int argc, char **argv)
 {
     const char *asr_path = nullptr, *vad_path = nullptr, *out_to = nullptr;
     int port = 47300, threads = 4, follow = 8000;
-    bool once = false, sporadic = true;
+    bool once = false, sporadic = true, to_brain = false;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&]() -> const char * { return i + 1 < argc ? argv[++i] : nullptr; };
@@ -270,6 +291,7 @@ int main(int argc, char **argv)
         else if (a == "-p") port = atoi(next());
         else if (a == "-t") threads = atoi(next());
         else if (a == "-o") out_to = next();
+        else if (a == "-b") to_brain = true;
         else if (a == "-w") follow = atoi(next());
         else if (a == "--once") once = true;
         else if (a == "--no-sporadic") sporadic = false;
@@ -287,6 +309,7 @@ int main(int argc, char **argv)
     parakeet_log_set(quiet_log, nullptr);
 
     Voiced v;
+    v.out.to_brain = to_brain;
     v.threads = threads;
     v.follow_ms = follow;
 

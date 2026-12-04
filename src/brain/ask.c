@@ -1,14 +1,20 @@
 /*
- * ask: send a typed request to brain, exactly as voiced sends a spoken one.
+ * ask: send a typed request to brain, exactly as voiced sends a spoken one
+ * (a JSON event on the codriver/brain channel).
  *
- *   ask "how long can I still drive?"      (brain on 127.0.0.1:47400)
+ *   ask "how long can I still drive?"
+ *   ask --probe N     make the running brain run its security probe N times
+ *                     (results in brain's log; see probe() in brain.cpp)
  */
-#include <arpa/inet.h>
-#include <netinet/in.h>
+#include <errno.h>
+#include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
-#include <unistd.h>
+#include <sys/dispatch.h>
+#include <sys/neutrino.h>
+
+#include "../ipc/codriver_ipc.h"
 
 int main(int argc, char **argv)
 {
@@ -16,7 +22,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: %s \"request\"\n", argv[0]);
         return 2;
     }
-    char text[900], msg[1024];
+    char text[900];
     size_t k = 0;
     for (int i = 1; i < argc; i++) {
         if (i > 1 && k < sizeof text - 1)
@@ -26,17 +32,19 @@ int main(int argc, char **argv)
                 text[k++] = *p;
     }
     text[k] = '\0';
-    int n = snprintf(msg, sizeof msg, "{\"ev\":\"command\",\"via\":\"typed\",\"text\":\"%s\"}", text);
-    int fd = socket(AF_INET, SOCK_DGRAM, 0);
-    struct sockaddr_in a;
-    memset(&a, 0, sizeof a);
-    a.sin_family = AF_INET;
-    a.sin_port = htons(47400);
-    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    if (fd < 0 || sendto(fd, msg, (size_t)n, 0, (struct sockaddr *)&a, sizeof a) != n) {
-        perror("ask");
+    brain_msg_t m;
+    m.type = BRAIN_MSG_EVENT;
+    int n;
+    if (argc == 3 && !strcmp(argv[1], "--probe"))
+        n = snprintf(m.json, sizeof m.json, "{\"ev\":\"probe\",\"n\":\"%d\"}", atoi(argv[2]));
+    else
+        n = snprintf(m.json, sizeof m.json, "{\"ev\":\"command\",\"via\":\"typed\",\"text\":\"%s\"}", text);
+    m.len = (uint16_t)n;
+    int coid = name_open(BRAIN_NAME, 0);
+    if (coid < 0 || MsgSend(coid, &m, offsetof(brain_msg_t, json) + m.len, NULL, 0) == -1) {
+        fprintf(stderr, "ask: %s: %s\n", BRAIN_NAME, strerror(errno));
         return 1;
     }
-    close(fd);
+    name_close(coid);
     return 0;
 }

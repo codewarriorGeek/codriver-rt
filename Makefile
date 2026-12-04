@@ -53,7 +53,7 @@ voiced: $(BUILD)/voiced
 QFLAGS := -std=gnu11 -O2 -Wall -Wextra -Werror
 
 $(BUILD)/vbusd: src/vbus/vbusd.c src/vbus/vstate.c src/vbus/j1939.c src/hos/hos.c src/ipc/codriver_ipc.h | $(BUILD)
-	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^) $(NETLIBS) -lm
+	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^) $(NETLIBS) -lsecpol -lm
 
 $(BUILD)/guardian: src/guardian/guardian.c src/guardian/hazard.c src/vbus/vstate.c src/vbus/j1939.c src/ipc/codriver_ipc.h | $(BUILD)
 	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^) -lm
@@ -96,14 +96,14 @@ $(BUILD)/brain: src/brain/brain.cpp $(BUILD)/brain_hos.o src/ipc/codriver_ipc.h 
 	  -o $@ src/brain/brain.cpp $(BUILD)/brain_hos.o $(LLIBS) $(NETLIBS) -lm
 
 $(BUILD)/warden: src/warden/warden.c src/ipc/codriver_ipc.h | $(BUILD)
-	$(CC) $(QFLAGS) -o $@ src/warden/warden.c
+	$(CC) $(QFLAGS) -o $@ src/warden/warden.c -lsecpol
 
 warden: $(BUILD)/warden
 
 brain: $(BUILD)/brain $(BUILD)/ask
 
-$(BUILD)/ask: src/brain/ask.c | $(BUILD)
-	$(CC) $(QFLAGS) -o $@ $< $(NETLIBS)
+$(BUILD)/ask: src/brain/ask.c src/ipc/codriver_ipc.h | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ src/brain/ask.c
 
 $(BUILD)/test_hos: tests/test_hos.c $(HOS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
