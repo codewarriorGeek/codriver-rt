@@ -1,0 +1,90 @@
+diff -ruN memmap2-orig/src/advice.rs b/src/advice.rs
+--- a/src/advice.rs	2026-12-04 09:40:36.670159253 +0300
++++ b/src/advice.rs	2026-12-04 09:40:36.685160156 +0300
+@@ -7,26 +7,26 @@
+     /// **MADV_NORMAL**
+     ///
+     /// No special treatment.  This is the default.
+-    Normal = libc::MADV_NORMAL,
++    Normal = crate::os::MADV_NORMAL,
+ 
+     /// **MADV_RANDOM**
+     ///
+     /// Expect page references in random order.  (Hence, read
+     /// ahead may be less useful than normally.)
+-    Random = libc::MADV_RANDOM,
++    Random = crate::os::MADV_RANDOM,
+ 
+     /// **MADV_SEQUENTIAL**
+     ///
+     /// Expect page references in sequential order.  (Hence, pages
+     /// in the given range can be aggressively read ahead, and may
+     /// be freed soon after they are accessed.)
+-    Sequential = libc::MADV_SEQUENTIAL,
++    Sequential = crate::os::MADV_SEQUENTIAL,
+ 
+     /// **MADV_WILLNEED**
+     ///
+     /// Expect access in the near future.  (Hence, it might be a
+     /// good idea to read some pages ahead.)
+-    WillNeed = libc::MADV_WILLNEED,
++    WillNeed = crate::os::MADV_WILLNEED,
+ 
+     /// **MADV_DONTFORK** - Linux only (since Linux 2.6.16)
+     ///
+@@ -285,7 +285,7 @@
+     /// Using the returned value with conceptually write to the
+     /// mapped pages, i.e. borrowing the mapping when the pages
+     /// are freed results in undefined behaviour.
+-    DontNeed = libc::MADV_DONTNEED,
++    DontNeed = crate::os::MADV_DONTNEED,
+ 
+     //
+     // The rest are Linux-specific
+diff -ruN memmap2-orig/src/unix.rs b/src/unix.rs
+--- a/src/unix.rs	2026-12-04 09:40:36.670345501 +0300
++++ b/src/unix.rs	2026-12-04 09:40:41.547069424 +0300
+@@ -439,7 +439,7 @@
+                     self.ptr.offset(offset)
+                 }
+             };
+-            if libc::madvise(ptr, len, advice) != 0 {
++            if madvise(ptr, len, advice) != 0 {
+                 Err(io::Error::last_os_error())
+             } else {
+                 Ok(())
+@@ -523,3 +523,34 @@
+         Ok(file.metadata()?.len())
+     }
+ }
++
++// QNX: libc has no madvise binding; QNX provides POSIX posix_madvise, which
++// returns the error number instead of setting errno.
++#[cfg(target_os = "qnx")]
++unsafe extern "C" {
++    fn posix_madvise(addr: *mut libc::c_void, len: libc::size_t, advice: libc::c_int) -> libc::c_int;
++}
++#[cfg(target_os = "qnx")]
++unsafe fn madvise(addr: *mut libc::c_void, len: libc::size_t, advice: libc::c_int) -> libc::c_int {
++    let rc = unsafe { posix_madvise(addr, len, advice) };
++    if rc != 0 {
++        unsafe { *libc::__get_errno_ptr() = rc };
++        return -1;
++    }
++    0
++}
++#[cfg(not(target_os = "qnx"))]
++use libc::madvise;
++
++#[cfg(target_os = "qnx")]
++pub const MADV_NORMAL: libc::c_int = 0; // POSIX_MADV_* in QNX <sys/mman.h>
++#[cfg(target_os = "qnx")]
++pub const MADV_SEQUENTIAL: libc::c_int = 1;
++#[cfg(target_os = "qnx")]
++pub const MADV_RANDOM: libc::c_int = 2;
++#[cfg(target_os = "qnx")]
++pub const MADV_WILLNEED: libc::c_int = 3;
++#[cfg(target_os = "qnx")]
++pub const MADV_DONTNEED: libc::c_int = 4;
++#[cfg(not(target_os = "qnx"))]
++pub use libc::{MADV_DONTNEED, MADV_NORMAL, MADV_RANDOM, MADV_SEQUENTIAL, MADV_WILLNEED};

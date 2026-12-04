@@ -1,0 +1,11 @@
+[target.x86_64-pc-qnx]
+linker = "qcc"
+# getrandom 0.3 does not know target_os = "qnx" yet: use the CPU's RDRAND
+rustflags = ["--cfg", 'getrandom_backend="rdrand"']
+
+[env]
+CC_x86_64_pc_qnx = "qcc"
+CXX_x86_64_pc_qnx = "q++"
+CFLAGS_x86_64_pc_qnx = "-Vgcc_ntox86_64"
+CXXFLAGS_x86_64_pc_qnx = "-Vgcc_ntox86_64_cxx"
+AR_x86_64_pc_qnx = "ntox86_64-ar"

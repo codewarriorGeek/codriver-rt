@@ -66,6 +66,16 @@ $(BUILD)/cabctl: src/cabaudio/cabctl.c src/audio/wav.c src/ipc/codriver_ipc.h | 
 
 safety: $(BUILD)/vbusd $(BUILD)/guardian $(BUILD)/cabaudio $(BUILD)/cabctl
 
+# ttsd links Phonon's C interface (ptts-ffi), built for QNX from Rust: see ports/phonon/
+PHONON ?= $(HOME)/qnx/rust/xn-ptts
+PTTS_LIB := $(PHONON)/target/x86_64-pc-qnx/release/libptts_ffi.a
+
+$(BUILD)/ttsd: src/ttsd/ttsd.c src/ipc/codriver_ipc.h $(PTTS_LIB) | $(BUILD)
+	$(CC) $(QFLAGS) -I$(PHONON)/ptts-ffi/include -o $@ src/ttsd/ttsd.c $(PTTS_LIB) \
+	  -lsocket -lregex -lfsnotify -lgcc_s -lc -lm
+
+ttsd: $(BUILD)/ttsd
+
 $(BUILD)/test_hos: tests/test_hos.c $(HOS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
@@ -94,4 +104,4 @@ test: $(TESTS)
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all test clean vbusdump sayout voiced safety
+.PHONY: all test clean vbusdump sayout voiced safety ttsd

@@ -4,6 +4,7 @@
  *
  *   /dev/vehicle    vbusd     read-only vehicle state; pulses on updates
  *   /dev/cabaudio   cabaudio  the cab speaker: alerts by name, assistant PCM
+ *   /dev/tts        ttsd      text to speech: write text, it is spoken at ASSIST level
  *
  * Every call is a QNX message (devctl, read or write on the resource
  * manager), so the server thread runs at the caller's priority (priority
@@ -22,6 +23,7 @@
 
 #define VBUS_PATH "/dev/vehicle"
 #define CAB_PATH "/dev/cabaudio"
+#define TTS_PATH "/dev/tts"
 
 /* vbusd: copy of the current vehicle state */
 #define VBUS_DCMD_GET_STATE __DIOF(_DCMD_MISC, 0x40, vstate_t)
@@ -61,6 +63,23 @@ typedef struct {
 
 /* write() on /dev/cabaudio queues raw PCM (CAB_RATE, mono, 16-bit) at the
  * ASSIST level: that is how brain speaks. */
+
+/* ttsd: write() text (one utterance per write, at most TTS_MAX_TEXT bytes)
+ * and it is spoken through cabaudio at ASSIST level, in order. */
+#define TTS_MAX_TEXT 1024
+
+typedef struct {
+    uint32_t queued;        /* utterances waiting */
+    uint32_t busy;          /* 1 while speaking */
+    uint32_t spoken;
+    uint32_t cancelled;
+    double last_ttfa_ms;    /* text received to first audio sent to cabaudio */
+    double last_rtf;        /* synthesis time / audio time */
+} tts_status_t;
+
+/* ttsd: stop speaking, drop the queue, and flush cabaudio's ASSIST level */
+#define TTS_DCMD_CANCEL __DION(_DCMD_MISC, 0x60)
+#define TTS_DCMD_STATUS __DIOF(_DCMD_MISC, 0x61, tts_status_t)
 
 /* Pulse codes used inside the processes */
 #define PULSE_TICK (_PULSE_CODE_MINAVAIL + 0)

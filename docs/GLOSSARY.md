@@ -58,4 +58,9 @@ repository. Written for readers who know software but not QNX or trucks.
 |---|---|
 | **ASan** (AddressSanitizer) | A compiler mode that catches memory mistakes at run time: reading past the end of a buffer, using freed memory, leaks. |
 | **UBSan** (UndefinedBehaviorSanitizer) | A compiler mode that catches operations C leaves undefined, such as integer overflow or misaligned pointers. "Clean under ASan/UBSan" means the host tests ran with both on and nothing was found. |
+| **Rust** | A systems programming language. Phonon, the TTS engine, is written in it; CoDriver RT calls it through its C interface. |
+| **Tier-3 Rust target** | A platform Rust can compile for but does not ship a prebuilt standard library for. QNX 8 (`x86_64-pc-qnx`) is one, so the standard library is compiled from source (`-Zbuild-std`). |
+| **Crate** | A Rust library package, like a C library. |
+| **RDRAND** | An x86 CPU instruction that returns hardware random numbers; the Phonon port uses it as its random source on QNX. |
+| **Real-time factor (RTF)** | Time taken to synthesise speech divided by the length of the speech. 0.25 means a 4-second answer takes 1 second. |
 | **Host tests** | Tests of the pure logic, run on the Linux development machine (`make test`). The same code runs on QNX. |
