@@ -16,6 +16,10 @@ Target: QNX 8.0 (SDP 8.0, Build 141) on QEMU x86_64, 4 CPUs, 6 GB RAM, built wit
 | Safety alert path on QNX (single runs) | money-shot drive: FCW at t=35.70 s (TTC 2.63 s), first alert audio 383 µs after the vehicle frame arrived (second run 128 µs); 11,705 frames, 0 lost | `tools/qnx/safety_up.sh`, then `drivesim.py scenarios/money_shot.json --udp 127.0.0.1:47100` | `docs/evidence/G4-safety/money_shot_qnx.log` |
 | Alert preempts the assistant | reply cut after exactly 3.000 s, alert intact sample for sample, sent 75 µs after the request | see `docs/G4-safety-path-on-qnx.md` | `docs/evidence/G4-safety/preempt_test.txt` |
 | Live text to speech on QNX (Phonon, Trevor) | first audio 124-211 ms after the text arrives, real-time factor 0.24-0.25 (generic x86-64 build, 2 threads); AVX2 build about 110 ms and 0.21; spoken answer transcribed back word for word | `ports/phonon/build.sh`, `make ttsd`, `echo TEXT > /dev/tts` | `docs/G5-live-tts-on-qnx.md` |
+| Assistant picks the right tool (brain, Qwen3.5 2B on QNX) | 27 of 27 requests; route 571 ms mean | `brain -m qwen35-2b-q4_k_m.gguf --eval tests/brain/route_eval.tsv` on QNX with the stack running | `docs/evidence/G6-brain/route_eval_qwen35_2b.txt` |
+| Model's answers pass the fact check | 22 of 22 answers that needed a number; phrase 1.45 s mean | same run | same file |
+| Spoken question to spoken answer on QNX | 3 of 3 voice questions answered correctly; an answer refused during the collision warning was repeated after it ("Earlier you asked about fuel...") | `tools/qnx/stack_up.sh`, `tools/demo/drive_and_talk.py` (see `docs/G6-brain-on-qnx.md`) | `docs/evidence/G6-brain/voice_loop_*` |
+| Response time, end of speech to first word of the answer | about 3.5 to 4 s (single runs) | same | `docs/evidence/G6-brain/voice_loop_money_shot_qnx.log` |
 | Voice-out stream QNX to host | 276 packets, 0 lost, byte-for-byte identical | see `docs/G2-voiceout-on-qnx.md` | `docs/G2-voiceout-on-qnx.md` |
 
 ## Planned (not yet measured; do not quote until moved up)

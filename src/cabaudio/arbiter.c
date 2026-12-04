@@ -75,6 +75,13 @@ int arb_push(cab_arb_t *a, cab_level_t level, const int16_t *pcm, size_t n, int 
     if (name) {
         strncpy(s->name, name, sizeof s->name - 1);
     }
+    /* no assistant speech while a safety alert is queued or playing: it would
+     * only start after the alert, while the driver is still busy */
+    if (level == CAB_ASSIST && (a->head[CAB_SAFETY] || a->playing == CAB_SAFETY)) {
+        seg_free(s);
+        a->assist_cut++;
+        return -2;
+    }
     if (a->tail[level])
         a->tail[level]->next = s;
     else
@@ -122,6 +129,12 @@ void arb_next(cab_arb_t *a, int16_t *out, size_t n, cab_chunk_t *info)
         if (info->level >= 0 && l != info->level)
             break; /* one level per chunk: the next level starts on the next chunk */
         cab_seg_t *s = a->head[l];
+        /* a safety alert starts: drop assistant speech waiting behind it */
+        if (l == CAB_SAFETY && s->pos == 0 && a->head[CAB_ASSIST]) {
+            a->assist_cut += (uint32_t)arb_flush(a, CAB_ASSIST) ? 1 : 0;
+            if (info->cut_level < 0)
+                info->cut_level = CAB_ASSIST;
+        }
         if (s->pos == 0 && !info->seg_start) {
             info->seg_start = 1;
             info->t_event_ns = s->t_event_ns;

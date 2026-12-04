@@ -100,7 +100,7 @@ high beeps, compliance clips with a two-tone chime.
 ## Run it
 
 ```
-make safety CC="qcc -Vgcc_ntox86_64" NETLIBS=-lsocket   # in the SDP environment
+make BUILD=build-qnx safety CC="qcc -Vgcc_ntox86_64" NETLIBS=-lsocket   # in the SDP environment
 tools/qnx/safety_up.sh                                   # copy to the VM, start all three
 python3 tools/playout/playout.py                         # host speaker
 python3 tools/drive-sim/drivesim.py tools/drive-sim/scenarios/money_shot.json --udp 127.0.0.1:47100

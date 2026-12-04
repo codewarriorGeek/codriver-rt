@@ -41,6 +41,9 @@ static const struct {
     {"lead_kmh", J1939_SIG_LEAD_SPEED, offsetof(j1939_signals_t, lead_kmh)},
     {"lead_m", J1939_SIG_LEAD_DIST, offsetof(j1939_signals_t, lead_m)},
     {"accel_mps2", J1939_SIG_ACCEL, offsetof(j1939_signals_t, accel_mps2)},
+    {"distance_km", J1939_SIG_DIST, offsetof(j1939_signals_t, distance_km)},
+    {"econ_kmpl", J1939_SIG_ECON, offsetof(j1939_signals_t, econ_kmpl)},
+    {"fuel_pct", J1939_SIG_FUEL, offsetof(j1939_signals_t, fuel_pct)},
 };
 
 static void check_can_line(char *line)

@@ -29,7 +29,7 @@ $(BUILD)/sayout: src/audio/sayout.c $(AUDIO) | $(BUILD)
 sayout: $(BUILD)/sayout
 
 # voiced links the QNX build of whisper.cpp (Parakeet ASR + Silero VAD):
-#   make voiced CC="qcc -Vgcc_ntox86_64" CXX="q++ -Vgcc_ntox86_64_cxx" NETLIBS=-lsocket
+#   make BUILD=build-qnx voiced CC="qcc -Vgcc_ntox86_64" CXX="q++ -Vgcc_ntox86_64_cxx" NETLIBS=-lsocket
 WHISPER ?= $(HOME)/qnx/whisper/src
 WBUILD ?= $(WHISPER)/build-qnx
 WLIBS := $(WBUILD)/src/libparakeet.a $(WBUILD)/src/libwhisper.a $(WBUILD)/ggml/src/libggml.a \
@@ -49,7 +49,7 @@ $(BUILD)/voiced: src/voiced/voiced.cpp $(VOICED_O) $(VOICED) $(AUDIO) | $(BUILD)
 voiced: $(BUILD)/voiced
 
 # The safety path, QNX only (resource managers, pulses, timers):
-#   make safety CC="qcc -Vgcc_ntox86_64" NETLIBS=-lsocket
+#   make BUILD=build-qnx safety CC="qcc -Vgcc_ntox86_64" NETLIBS=-lsocket
 QFLAGS := -std=gnu11 -O2 -Wall -Wextra -Werror
 
 $(BUILD)/vbusd: src/vbus/vbusd.c src/vbus/vstate.c src/vbus/j1939.c src/hos/hos.c src/ipc/codriver_ipc.h | $(BUILD)
@@ -75,6 +75,30 @@ $(BUILD)/ttsd: src/ttsd/ttsd.c src/ipc/codriver_ipc.h $(PTTS_LIB) | $(BUILD)
 	  -lsocket -lregex -lfsnotify -lgcc_s -lc -lm
 
 ttsd: $(BUILD)/ttsd
+
+$(BUILD)/hosd: src/hos/hosd.c src/hos/hos.c src/dutylog/dutylog.c src/dutylog/sha256.c src/ipc/codriver_ipc.h | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^)
+
+hosd: $(BUILD)/hosd
+
+# brain links the QNX build of llama.cpp (see ports/llama.cpp and docs/G0-llm-on-qnx.md):
+#   make BUILD=build-qnx brain CC="qcc -Vgcc_ntox86_64" CXX="q++ -Vgcc_ntox86_64_cxx" NETLIBS=-lsocket
+LLAMA ?= $(HOME)/qnx/llama/llama.cpp-b9006
+LBUILD ?= $(LLAMA)/build-qnx
+LLIBS := $(LBUILD)/src/libllama.a $(LBUILD)/ggml/src/libggml.a $(LBUILD)/ggml/src/libggml-cpu.a \
+         $(LBUILD)/ggml/src/libggml-base.a
+
+$(BUILD)/brain_hos.o: src/hos/hos.c | $(BUILD)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(BUILD)/brain: src/brain/brain.cpp $(BUILD)/brain_hos.o src/ipc/codriver_ipc.h | $(BUILD)
+	$(CXX) -std=gnu++17 -O2 -Wall -Wextra -Werror -I$(LLAMA)/include -I$(LLAMA)/ggml/include \
+	  -o $@ src/brain/brain.cpp $(BUILD)/brain_hos.o $(LLIBS) $(NETLIBS) -lm
+
+brain: $(BUILD)/brain $(BUILD)/ask
+
+$(BUILD)/ask: src/brain/ask.c | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ $< $(NETLIBS)
 
 $(BUILD)/test_hos: tests/test_hos.c $(HOS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
@@ -104,4 +128,4 @@ test: $(TESTS)
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all test clean vbusdump sayout voiced safety ttsd
+.PHONY: all test clean vbusdump sayout voiced safety ttsd hosd brain

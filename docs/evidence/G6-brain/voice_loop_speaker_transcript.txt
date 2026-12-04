@@ -1,0 +1,11 @@
+# What the cab speaker played during the voice-loop run (money_shot drive, 2026-12-04).
+# The host recorded cabaudio's output stream (tools/playout/playout.py --save); the recording
+# was split at silences and each piece transcribed by Parakeet on QNX (parakeet-cli).
+# Times are seconds into the recording (it starts up to 1 s before the drive).
+# The driver's lines (Trevor voice, streamed into voiced): t=3 "Loomy, how long can I still
+# drive today?", t=14 "Loomy, where can I park tonight?", t=30 "What's my fuel range, Loomy?"
+10.20-13.85  You can drive for 2 hours 30 minutes before your required brake is due.
+20.65-25.45  You can park at Great Lakes, milepost 170, which is about 9 minutes ahead.
+35.70-38.65  Brake. Vehicle stopping ahead.            (SAFETY clip, beeps first)
+49.05-55.50  Earlier you asked about fuel. You have about 1,060 miles of range with the current 58% fuel level.
+# ("brake" in the first line is the transcriber's spelling of "break".)

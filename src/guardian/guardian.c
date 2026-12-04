@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/dispatch.h>
 #include <sys/neutrino.h>
 #include <time.h>
 #include <unistd.h>
@@ -38,6 +39,56 @@ static uint64_t mono_ns(void)
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+
+/* What the query thread reports; written by the safety thread. The mutex
+ * uses priority inheritance (the QNX default), so the low-priority reader
+ * can never hold up the safety thread for long. */
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static guardian_state_t pub = {0, 0, 0, 0, -1};
+
+static void *query_server(void *arg)
+{
+    (void)arg;
+    struct sched_param sp;
+    memset(&sp, 0, sizeof sp);
+    sp.sched_priority = 10;
+    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    name_attach_t *att = name_attach(NULL, GUARDIAN_NAME, 0);
+    if (!att) {
+        perror("guardian: name_attach");
+        return NULL;
+    }
+    for (;;) {
+        union {
+            struct _pulse pulse;
+            uint16_t type;
+            guardian_msg_t m;
+            char raw[64];
+        } msg;
+        rcvid_t rcvid = MsgReceive(att->chid, &msg, sizeof msg, NULL);
+        if (rcvid == -1)
+            continue;
+        if (rcvid == 0) { /* a client went away */
+            if (msg.pulse.code == _PULSE_CODE_DISCONNECT)
+                ConnectDetach(msg.pulse.scoid);
+            continue;
+        }
+        if (msg.type == _IO_CONNECT) { /* name_open() */
+            MsgReply(rcvid, EOK, NULL, 0);
+            continue;
+        }
+        if (msg.type != GUARDIAN_MSG_GET) {
+            MsgError(rcvid, ENOSYS);
+            continue;
+        }
+        guardian_state_t s;
+        pthread_mutex_lock(&lock);
+        s = pub;
+        pthread_mutex_unlock(&lock);
+        MsgReply(rcvid, EOK, &s, sizeof s);
+    }
+    return NULL;
 }
 
 static int open_retry(const char *path, int flags)
@@ -117,6 +168,8 @@ int main(int argc, char **argv)
 
     hz_t hz;
     hz_init(&hz, hz_default_params());
+    pthread_t qth;
+    pthread_create(&qth, NULL, query_server, NULL);
     printf("{\"ev\":\"guardian_ready\",\"prio\":%d,\"tick_ms\":10,\"ttc_on\":%.1f,\"audio\":%s}\n",
            PRIO_GUARDIAN, hz.p.ttc_on, cab >= 0 ? "true" : "false");
     fflush(stdout);
@@ -136,6 +189,13 @@ int main(int argc, char **argv)
         int e = hz_step(&hz, &v, now);
         if (!e)
             continue;
+        pthread_mutex_lock(&lock);
+        pub.workload = hz.workload;
+        pub.fcw = hz.fcw;
+        pub.stale = hz.stale;
+        pub.n_fcw = hz.n_fcw;
+        pub.ttc = hz.ttc;
+        pthread_mutex_unlock(&lock);
 
         if (e & HZ_FCW_ON) {
             request(cab, CAB_SAFETY, "fcw", v.rx_ns);

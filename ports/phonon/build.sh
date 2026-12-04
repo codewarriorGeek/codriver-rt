@@ -10,7 +10,7 @@
 #
 # WORKDIR defaults to ~/qnx/rust. Output:
 # WORKDIR/xn-ptts/target/x86_64-pc-qnx/release/libptts_ffi.a, which
-# `make ttsd PHONON=WORKDIR/xn-ptts` links.
+# `make BUILD=build-qnx ttsd PHONON=WORKDIR/xn-ptts` links.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 STEP=${1:-}

@@ -9,7 +9,7 @@ x86_64, so `ttsd` (`src/ttsd/ttsd.c`) can speak on the target itself.
 ports/phonon/build.sh prepare            # on the host: clone, patch, configure
 source ~/qnx800/qnxsdp-env.sh
 ports/phonon/build.sh build              # in the SDP shell; V3=1 for AVX2/FMA
-make ttsd CC="qcc -Vgcc_ntox86_64"       # links the library into ttsd
+make BUILD=build-qnx ttsd CC="qcc -Vgcc_ntox86_64"       # links the library into ttsd
 ```
 
 Tested with Rust nightly 1.102.0 (2026-12-03), xn-ptts at `389ae22`, QNX SDP 8.0.

@@ -1,0 +1,17 @@
+[
+ {
+  "t": 3.0,
+  "said": "Loomy, how long can I still drive today?",
+  "seconds": 3.28
+ },
+ {
+  "t": 14.0,
+  "said": "Loomy, where can I park tonight?",
+  "seconds": 2.64
+ },
+ {
+  "t": 30.0,
+  "said": "What's my fuel range, Loomy?",
+  "seconds": 2.32
+ }
+]

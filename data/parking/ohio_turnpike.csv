@@ -1,0 +1,22 @@
+# Truck parking on the Ohio Turnpike (I-80/I-90): the 14 service plazas, one per direction at 7 mileposts.
+# Facts compiled 2026-12-04 from the Ohio Turnpike and Infrastructure Commission's plaza pages
+# (https://www.ohioturnpike.org/truckers/service-plazas/<plaza>) and its overnight parking page
+# (https://www.ohioturnpike.org/truckers/service-plazas/truckers-lounge/overnight-parking), which agree on every count.
+# diesel: the Commission's fuel price page lists diesel for its plazas (not stated plaza by plaza).
+# food_24h: yes only where a plaza page lists a restaurant as open 24 hours; blank = not stated.
+# Not real-time: the counts are capacity, not free spaces.
+name,direction,milepost,truck_spaces,diesel,showers,food_24h,source
+Indian Meadow,westbound,20.8,112,yes,yes,yes,https://www.ohioturnpike.org/truckers/service-plazas/indian-meadow
+Tiffin River,eastbound,20.8,110,yes,yes,yes,https://www.ohioturnpike.org/truckers/service-plazas/tiffin-river
+Blue Heron,westbound,76.9,93,yes,yes,,https://www.ohioturnpike.org/truckers/service-plazas/blue-heron
+Wyandot,eastbound,76.9,93,yes,yes,,https://www.ohioturnpike.org/truckers/service-plazas/wyandot
+Erie Islands,westbound,100.0,77,yes,yes,,https://www.ohioturnpike.org/truckers/service-plazas/erie-islands
+Commodore Perry,eastbound,100.0,75,yes,yes,,https://www.ohioturnpike.org/truckers/service-plazas/commodore-perry
+Middle Ridge,westbound,139.5,118,yes,yes,yes,https://www.ohioturnpike.org/truckers/service-plazas/middle-ridge
+Vermilion Valley,eastbound,139.5,153,yes,yes,yes,https://www.ohioturnpike.org/truckers/service-plazas/vermilion-valley
+Great Lakes,westbound,170.1,80,yes,yes,yes,https://www.ohioturnpike.org/truckers/service-plazas/great-lakes
+Towpath,eastbound,170.1,88,yes,yes,yes,https://www.ohioturnpike.org/truckers/service-plazas/towpath
+Portage,westbound,197.0,92,yes,yes,,https://www.ohioturnpike.org/truckers/service-plazas/portage
+Brady's Leap,eastbound,197.0,84,yes,yes,,https://www.ohioturnpike.org/truckers/service-plazas/brady%27s-leap
+Mahoning Valley,westbound,237.2,101,yes,yes,,https://www.ohioturnpike.org/truckers/service-plazas/mahoning-valley
+Glacier Hills,eastbound,237.2,108,yes,yes,,https://www.ohioturnpike.org/truckers/service-plazas/glacier-hills

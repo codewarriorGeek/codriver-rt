@@ -85,6 +85,27 @@ static void test_vstate(void)
     p.duty = 3;
     CHECK(vstate_apply(&v, &p, 7 * MS) == 0);
     CHECK(v.duty == 3 && v.duty_changes == 1 && v.rx_ns == 6 * MS);
+    CHECK(v.n_duty_log == 1 && v.duty_log[0].duty == 3);
+    /* the same status again is not a change; 40 changes keep the last 32 */
+    vstate_apply(&v, &p, 7 * MS);
+    CHECK(v.duty_changes == 1);
+    for (int i = 0; i < 40; i++) {
+        p.seq = seq++;
+        p.t_us = 1000 + i;
+        p.duty = (uint8_t)(i % 2 ? 2 : 0);
+        vstate_apply(&v, &p, 7 * MS);
+    }
+    CHECK(v.duty_changes == 41 && v.n_duty_log == VSTATE_DUTY_LOG);
+    CHECK(v.duty_log[VSTATE_DUTY_LOG - 1].t_us == 1039 && v.duty_log[0].t_us == 1008);
+
+    /* odometer, fuel level and fuel economy */
+    j1939_signals_t f;
+    memset(&f, 0, sizeof f);
+    f.valid = J1939_SIG_FUEL;
+    f.fuel_pct = 58.4;
+    vbus_pkt_t q = can_pkt(seq++, J1939_PGN_DD, &f);
+    CHECK(vstate_apply(&v, &q, 8 * MS) == 1);
+    CHECK(v.fuel_pct > 58.3 && v.fuel_pct < 58.5);
 
     /* sequence 0 is a simulator restart */
     p.type = VBUS_PKT_MARK;
@@ -214,13 +235,34 @@ static void test_arbiter(void)
     arb_next(&a, out, 40, &ci);
     CHECK(ci.audio == 20 && a.queued[CAB_COMPLIANCE] == 0);
 
-    /* lower levels wait behind higher ones; equal levels queue */
+    /* a warning waits behind an alert (assistant speech does not: below) */
     arb_push(&a, CAB_SAFETY, A, 40, 0, 0, "s1");
-    CHECK(arb_push(&a, CAB_ASSIST, C, 40, 0, 0, "later") == 0);
+    CHECK(arb_push(&a, CAB_COMPLIANCE, B, 40, 0, 0, "later") == 0);
     arb_next(&a, out, 40, &ci);
     CHECK(ci.level == CAB_SAFETY);
     arb_next(&a, out, 40, &ci);
-    CHECK(ci.level == CAB_ASSIST && ci.cut_level == -1);
+    CHECK(ci.level == CAB_COMPLIANCE && ci.cut_level == -1);
+
+    /* assistant speech queued but not started when an alert arrives is
+     * dropped; none is accepted while the alert is queued or playing */
+    arb_init(&a);
+    arb_push(&a, CAB_SAFETY, A, 60, 0, 0, "fcw");
+    CHECK(arb_push(&a, CAB_ASSIST, C, 40, 0, 0, "late") == -2);
+    CHECK(a.assist_cut == 1 && a.queued[CAB_ASSIST] == 0);
+    arb_next(&a, out, 40, &ci);
+    CHECK(ci.level == CAB_SAFETY);
+    CHECK(arb_push(&a, CAB_ASSIST, C, 40, 0, 0, "during") == -2); /* still playing */
+    arb_next(&a, out, 40, &ci);
+    CHECK(arb_push(&a, CAB_ASSIST, C, 40, 0, 0, "after") == 0);   /* alert over */
+    arb_free(&a);
+    arb_init(&a);
+    arb_push(&a, CAB_ASSIST, C, 40, 0, 0, "queued");                /* idle, not yet played */
+    arb_push(&a, CAB_SAFETY, A, 40, 0, 0, "fcw");
+    arb_next(&a, out, 40, &ci);
+    CHECK(ci.level == CAB_SAFETY && ci.cut_level == CAB_ASSIST);
+    CHECK(a.queued[CAB_ASSIST] == 0 && a.assist_cut == 1);
+    arb_next(&a, out, 40, &ci);
+    CHECK(ci.level == -1);
 
     /* owned buffers are freed (checked under ASan), bad input rejected */
     int16_t *own = malloc(80 * sizeof *own);

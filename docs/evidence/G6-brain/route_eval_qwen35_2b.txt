@@ -1,0 +1,28 @@
+ok   hos      hos      route  697 ms  phrase 1821 ms llm      | How long can I still drive today? | You can drive for 2 hours 30 minutes before your required break is due.
+ok   hos      hos      route  558 ms  phrase 1653 ms llm      | How many hours do I have left? | You have 2 hours and 30 minutes left before your required break.
+ok   hos      hos      route  545 ms  phrase 1658 ms llm      | When is my break due? | Your break is due in 2 hours and 30 minutes.
+ok   hos      hos      route  524 ms  phrase 1661 ms llm      | Do I need to take a break soon? | You need to take a break in 2 hours and 30 minutes.
+ok   hos      hos      route  565 ms  phrase 1784 ms llm      | How much driving time is left on my clock? | You have 2 hours and 30 minutes of driving time left before your break.
+ok   hos      hos      route  545 ms  phrase 2280 ms llm      | Am I close to my 11 hours? | You have 8 hours left in your 14-hour window, so you are not close to your 11-hour limit yet.
+ok   hos      hos      route  494 ms  phrase 1811 ms llm      | how much longer can I keep going | You can keep going for 2 hours and 30 minutes before your required break is due.
+ok   parking  parking  route  617 ms  phrase 2086 ms llm      | Where can I park tonight? | You can park at Great Lakes, milepost 170, which is about 9 minutes ahead.
+ok   parking  parking  route  828 ms  phrase 1944 ms llm      | Is there a truck stop coming up? | Yes, there is a truck stop ahead at milepost 170 in about 9 minutes.
+ok   parking  parking  route  683 ms  phrase 2236 ms llm      | Where is the next truck stop with open parking? | Great Lakes truck stop is 10 miles ahead with 80 total spaces, but the number of free spaces is unknown.
+ok   parking  parking  route  634 ms  phrase 1853 ms llm      | Where can I take my break? | You can take your break at Great Lakes, which is 10 miles ahead.
+ok   parking  parking  route  624 ms  phrase 1836 ms llm      | Find me a rest area. | Great Lakes is 10 miles ahead at milepost 170.
+ok   parking  parking  route  599 ms  phrase 1616 ms llm      | Any service plaza ahead? | Great Lakes truck parking is 10 miles ahead.
+ok   fuel     fuel     route  528 ms  phrase 1813 ms llm      | What's my fuel range? | You have about 1060 miles of range with the current 58 percent fuel level.
+ok   fuel     fuel     route  520 ms  phrase 1724 ms llm      | How much fuel do I have left? | You have about 1060 miles of range with 58 percent fuel left.
+ok   fuel     fuel     route  547 ms  phrase 2289 ms llm      | Do I need to fill up soon? | You have about 1060 miles of range with 58 percent fuel, so you likely won't need to fill up soon.
+ok   fuel     fuel     route  576 ms  phrase 1557 ms llm      | How far can I go on this tank? | You can go about 1060 miles on this tank.
+ok   parking  parking  route  688 ms  phrase 1772 ms llm      | where's the next place to get diesel | Great Lakes is 9 miles ahead at milepost 170.
+ok   vehicle  vehicle  route  482 ms  phrase 1208 ms llm      | How fast am I going? | You are going 62 miles per hour.
+ok   vehicle  vehicle  route  510 ms  phrase 1236 ms llm      | What's my speed? | Your speed is 62 miles per hour.
+ok   vehicle  vehicle  route  549 ms  phrase 1407 ms llm      | What does the odometer say? | The odometer says 256548 miles.
+ok   vehicle  vehicle  route  537 ms  phrase 1995 ms llm      | How's the truck doing? | The truck is traveling at 62 mph with an odometer reading of 256,548 miles.
+ok   other    other    route  478 ms  phrase    0 ms template | Tell me a joke. | I can help with your driving time, parking, fuel and the truck's status.
+ok   other    other    route  501 ms  phrase    0 ms template | Call my dispatcher. | I can help with your driving time, parking, fuel and the truck's status.
+ok   other    other    route  518 ms  phrase    0 ms template | Play some country music. | I can help with your driving time, parking, fuel and the truck's status.
+ok   other    other    route  564 ms  phrase    0 ms template | What's the weather like in Chicago? | I can help with your driving time, parking, fuel and the truck's status.
+ok   other    other    route  502 ms  phrase    0 ms template | What time is it in Denver? | I can help with your driving time, parking, fuel and the truck's status.
+routing 27/27, llm phrasing passed the fact check 22/27, mean route 571 ms, mean phrase 1453 ms

@@ -139,4 +139,4 @@ met with the safety path idle.
 python3 tools/micbridge/micbridge.py convo_noisy.wav --gap 0     # or --mic
 ```
 
-Build: `make voiced CC="qcc -Vgcc_ntox86_64" CXX="q++ -Vgcc_ntox86_64_cxx" NETLIBS=-lsocket`.
+Build: `make BUILD=build-qnx voiced CC="qcc -Vgcc_ntox86_64" CXX="q++ -Vgcc_ntox86_64_cxx" NETLIBS=-lsocket`.

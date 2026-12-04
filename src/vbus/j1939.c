@@ -47,6 +47,9 @@ int j1939_decode(uint32_t can_id, const uint8_t *d, size_t dlc, j1939_signals_t 
     case J1939_PGN_EBC1:
     case J1939_PGN_ACC1:
     case J1939_PGN_VDC2:
+    case J1939_PGN_VDHR:
+    case J1939_PGN_LFE:
+    case J1939_PGN_DD:
         break;
     default:
         return 0;
@@ -93,6 +96,29 @@ int j1939_decode(uint32_t can_id, const uint8_t *d, size_t dlc, j1939_signals_t 
             s->valid |= J1939_SIG_ACCEL;
         }
         break;
+    case J1939_PGN_VDHR: {
+        uint32_t v = (uint32_t)d[0] | ((uint32_t)d[1] << 8) | ((uint32_t)d[2] << 16) |
+                     ((uint32_t)d[3] << 24);
+        if (v <= 0xFAFFFFFFu) {
+            s->distance_km = v * 0.005;
+            s->valid |= J1939_SIG_DIST;
+        }
+        break;
+    }
+    case J1939_PGN_LFE: {
+        unsigned v = u16le(d + 4);
+        if (v <= 0xFAFFu) {
+            s->econ_kmpl = v / 512.0;
+            s->valid |= J1939_SIG_ECON;
+        }
+        break;
+    }
+    case J1939_PGN_DD:
+        if (d[1] <= 0xFAu) {
+            s->fuel_pct = d[1] * 0.4;
+            s->valid |= J1939_SIG_FUEL;
+        }
+        break;
     }
     return 1;
 }
@@ -122,6 +148,22 @@ int j1939_encode(uint32_t pgn, const j1939_signals_t *s, uint8_t d[8])
     case J1939_PGN_VDC2:
         if (s->valid & J1939_SIG_ACCEL)
             d[7] = (uint8_t)raw(s->accel_mps2, 0.1, -12.5, 250);
+        return 0;
+    case J1939_PGN_VDHR:
+        if (s->valid & J1939_SIG_DIST) {
+            double r = floor(s->distance_km / 0.005 + 0.5);
+            uint32_t v = r < 0 ? 0 : r > 0xFAFFFFFFu ? 0xFAFFFFFFu : (uint32_t)r;
+            for (int i = 0; i < 4; i++)
+                d[i] = (uint8_t)(v >> (8 * i));
+        }
+        return 0;
+    case J1939_PGN_LFE:
+        if (s->valid & J1939_SIG_ECON)
+            put16le(d + 4, raw(s->econ_kmpl, 1 / 512.0, 0, 0xFAFFu));
+        return 0;
+    case J1939_PGN_DD:
+        if (s->valid & J1939_SIG_FUEL)
+            d[1] = (uint8_t)raw(s->fuel_pct, 0.4, 0, 250);
         return 0;
     }
     return -1;

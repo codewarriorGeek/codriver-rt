@@ -4,20 +4,66 @@
   "start_utc": "2026-12-01T19:00:00Z",
   "duration": 300,
   "history": [
-    {"ago_h": 8.25, "duty": "on_duty"},
-    {"ago_h": 7.95, "duty": "driving"}
+    {
+      "ago_h": 8.25,
+      "duty": "on_duty"
+    },
+    {
+      "ago_h": 7.95,
+      "duty": "driving"
+    }
   ],
   "keyframes": [
-    {"t": 0,   "speed_kmh": 104, "brake_pct": 0},
-    {"t": 200, "speed_kmh": 104},
-    {"t": 230, "speed_kmh": 45,  "brake_pct": 15},
-    {"t": 260, "speed_kmh": 20,  "brake_pct": 10},
-    {"t": 275, "speed_kmh": 0,   "brake_pct": 40},
-    {"t": 300, "speed_kmh": 0,   "brake_pct": 40}
+    {
+      "t": 0,
+      "speed_kmh": 104,
+      "brake_pct": 0
+    },
+    {
+      "t": 200,
+      "speed_kmh": 104
+    },
+    {
+      "t": 230,
+      "speed_kmh": 45,
+      "brake_pct": 15
+    },
+    {
+      "t": 260,
+      "speed_kmh": 20,
+      "brake_pct": 10
+    },
+    {
+      "t": 275,
+      "speed_kmh": 0,
+      "brake_pct": 40
+    },
+    {
+      "t": 300,
+      "speed_kmh": 0,
+      "brake_pct": 40
+    }
   ],
   "events": [
-    {"t": 60,  "mark": "say: Hey CoDriver, where can I take my break?"},
-    {"t": 180, "mark": "truth: break due (8 hours of driving)"},
-    {"t": 280, "duty": "off_duty"}
-  ]
+    {
+      "t": 60,
+      "mark": "say: Loomy, where can I take my break?"
+    },
+    {
+      "t": 180,
+      "mark": "truth: break due (8 hours of driving)"
+    },
+    {
+      "t": 280,
+      "duty": "off_duty"
+    }
+  ],
+  "vehicle": {
+    "odometer_km": 413120.0,
+    "fuel_pct": 41.0,
+    "fuel_pct_per_km": 0.035,
+    "econ_kmpl": 2.6,
+    "route": "I-80 W, Ohio Turnpike",
+    "milepost": 150.0
+  }
 }

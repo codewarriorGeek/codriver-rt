@@ -16,8 +16,9 @@ CABARGS="$*"
 
 "${S[@]}" 'slay -f guardian 2>/dev/null; slay -f vbusd 2>/dev/null; slay -f cabaudio 2>/dev/null; sleep 0.5; mkdir -p /data/codriver/alerts; true'
 if (( COPY )); then
-  scp -q -P 2222 "${O[@]}" build/vbusd build/guardian build/cabaudio build/cabctl root@127.0.0.1:/data/codriver/
+  B=${QNX_BUILD:-build-qnx}
+  scp -q -P 2222 "${O[@]}" $B/vbusd $B/guardian $B/cabaudio $B/cabctl root@127.0.0.1:/data/codriver/
   scp -q -P 2222 "${O[@]}" assets/alerts/*.wav root@127.0.0.1:/data/codriver/alerts/
-  [[ -f build/ttsd ]] && { "${S[@]}" 'slay -f ttsd 2>/dev/null; sleep 0.5; true'; scp -q -P 2222 "${O[@]}" build/ttsd root@127.0.0.1:/data/codriver/; }
+  [[ -f $B/ttsd ]] && { "${S[@]}" 'slay -f ttsd 2>/dev/null; sleep 0.5; true'; scp -q -P 2222 "${O[@]}" $B/ttsd root@127.0.0.1:/data/codriver/; }
 fi
 "${S[@]}" "cd /data/codriver && (./vbusd > /tmp/vbusd.log 2>&1 &); (./cabaudio $CABARGS > /tmp/cabaudio.log 2>&1 &); sleep 0.5; (./guardian > /tmp/guardian.log 2>&1 &); if [ -x ttsd ]; then slay -f ttsd 2>/dev/null; (./ttsd > /tmp/ttsd.log 2>&1 &); sleep 3; fi; sleep 0.5; cat /tmp/vbusd.log /tmp/cabaudio.log /tmp/guardian.log /tmp/ttsd.log 2>/dev/null"

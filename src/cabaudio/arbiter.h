@@ -8,7 +8,10 @@
  * The speaker always plays the highest level that has audio queued. When a
  * higher level arrives while a lower one is playing, the lower one is cut at
  * the next chunk: an ASSIST reply is dropped (brain can say it again later),
- * a COMPLIANCE warning is rewound and replayed after the alert.
+ * a COMPLIANCE warning is rewound and replayed after the alert. Assistant
+ * speech that is only queued when a safety alert starts is dropped too, and
+ * none is accepted while an alert is queued or playing: it would otherwise
+ * play straight after the alert, while the driver is still busy.
  *
  * The playback thread pulls fixed-size chunks with arb_next(); the gaps are
  * filled with silence so the output stream never stops.
@@ -40,7 +43,7 @@ typedef struct {
     int playing;            /* level of the segment being played, -1 when idle */
     uint32_t queued[CAB_NLEVELS];
     uint32_t preempts;      /* times a higher level cut a lower one */
-    uint32_t assist_cut;    /* ASSIST replies dropped by a preemption */
+    uint32_t assist_cut;    /* ASSIST replies dropped or refused because of an alert */
 } cab_arb_t;
 
 void arb_init(cab_arb_t *a);
@@ -48,7 +51,8 @@ void arb_free(cab_arb_t *a);
 
 /* Queues n samples at level. With owned set, the arbiter frees pcm when it is
  * done with it (also on failure). Returns 1 if this will preempt the level
- * now playing, 0 if not, -1 on error. */
+ * now playing, 0 if not, -1 on error, -2 for ASSIST audio refused because a
+ * safety alert is queued or playing (counted in assist_cut). */
 int arb_push(cab_arb_t *a, cab_level_t level, const int16_t *pcm, size_t n, int owned,
              uint64_t t_event_ns, const char *name);
 

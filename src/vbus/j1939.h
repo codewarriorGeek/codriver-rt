@@ -16,6 +16,9 @@
 #define J1939_PGN_VDC2 61449u  /* 0xF009 longitudinal acceleration */
 #define J1939_PGN_ACC1 65135u  /* 0xFE6F forward vehicle speed, distance */
 #define J1939_PGN_CCVS1 65265u /* 0xFEF1 wheel-based vehicle speed */
+#define J1939_PGN_VDHR 65217u  /* 0xFEC1 high-resolution total vehicle distance */
+#define J1939_PGN_LFE 65266u   /* 0xFEF2 fuel economy (liquid) */
+#define J1939_PGN_DD 65276u    /* 0xFEFC dash display: fuel level */
 
 /* Bits in j1939_signals_t.valid. */
 #define J1939_SIG_SPEED (1u << 0)
@@ -24,6 +27,9 @@
 #define J1939_SIG_LEAD_SPEED (1u << 3)
 #define J1939_SIG_LEAD_DIST (1u << 4)
 #define J1939_SIG_ACCEL (1u << 5)
+#define J1939_SIG_DIST (1u << 6)
+#define J1939_SIG_ECON (1u << 7)
+#define J1939_SIG_FUEL (1u << 8)
 
 typedef struct {
     uint32_t valid;     /* J1939_SIG_* present in the last decoded frame */
@@ -33,6 +39,9 @@ typedef struct {
     double lead_kmh;    /* ACC1 byte 1, 1 km/h */
     double lead_m;      /* ACC1 byte 2, 1 m */
     double accel_mps2;  /* VDC2 byte 8, 0.1 m/s2, offset -12.5 */
+    double distance_km; /* VDHR bytes 1-4, 5 m */
+    double econ_kmpl;   /* LFE bytes 5-6, average fuel economy, 1/512 km/L */
+    double fuel_pct;    /* DD byte 2, fuel level 1, 0.4 % */
 } j1939_signals_t;
 
 /* PGN of a 29-bit identifier (destination address removed for PDU1). */

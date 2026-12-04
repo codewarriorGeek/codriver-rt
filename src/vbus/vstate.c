@@ -13,6 +13,13 @@ int vstate_apply(vstate_t *v, const vbus_pkt_t *p, uint64_t rx_ns)
             v->duty = p->duty;
             v->duty_t_us = p->t_us;
             v->duty_changes++;
+            if (v->n_duty_log == VSTATE_DUTY_LOG) {
+                memmove(v->duty_log, v->duty_log + 1, sizeof v->duty_log - sizeof v->duty_log[0]);
+                v->n_duty_log--;
+            }
+            v->duty_log[v->n_duty_log].t_us = p->t_us;
+            v->duty_log[v->n_duty_log].duty = p->duty;
+            v->n_duty_log++;
         }
         return 0;
     }
@@ -33,6 +40,9 @@ int vstate_apply(vstate_t *v, const vbus_pkt_t *p, uint64_t rx_ns)
     if (s.valid & J1939_SIG_RPM) v->engine_rpm = s.engine_rpm;
     if (s.valid & J1939_SIG_BRAKE) v->brake_pct = s.brake_pct;
     if (s.valid & J1939_SIG_ACCEL) v->accel_mps2 = s.accel_mps2;
+    if (s.valid & J1939_SIG_DIST) v->distance_km = s.distance_km;
+    if (s.valid & J1939_SIG_ECON) v->econ_kmpl = s.econ_kmpl;
+    if (s.valid & J1939_SIG_FUEL) v->fuel_pct = s.fuel_pct;
     if (j1939_pgn(p->can_id) == J1939_PGN_ACC1) {
         const uint32_t both = J1939_SIG_LEAD_SPEED | J1939_SIG_LEAD_DIST;
         v->lead_valid = (s.valid & both) == both;

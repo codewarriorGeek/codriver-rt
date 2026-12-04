@@ -90,14 +90,38 @@ typedef struct {
     size_t n;
     double t_in_ms, first_ms;
     size_t samples;
+    uint32_t cut0;  /* cabaudio's assist_cut when this utterance started */
+    int cut;        /* a higher level cut this utterance off */
 } speak_ctx_t;
+
+static uint32_t assist_cuts(void)
+{
+    cab_status_t s;
+    if (cab < 0 || devctl(cab, CAB_DCMD_STATUS, &s, sizeof s, NULL) != EOK)
+        return 0;
+    return s.assist_cut;
+}
 
 static void flush_audio(speak_ctx_t *c)
 {
     if (c->n == 0)
         return;
-    if (!no_audio && cab >= 0 && write(cab, c->buf, c->n * 2) != (ssize_t)(c->n * 2))
+    /* an alert cut the start of this answer: stop, do not play the rest after it */
+    if (!no_audio && c->first_ms >= 0 && assist_cuts() != c->cut0) {
+        c->cut = 1;
+        cancel_now = 1;
+        c->n = 0;
+        return;
+    }
+    if (!no_audio && cab >= 0 && write(cab, c->buf, c->n * 2) != (ssize_t)(c->n * 2)) {
+        if (errno == EBUSY) { /* a safety alert has the speaker: stop this answer */
+            c->cut = 1;
+            cancel_now = 1;
+            c->n = 0;
+            return;
+        }
         fprintf(stderr, "ttsd: write to cabaudio: %s\n", strerror(errno));
+    }
     if (c->first_ms < 0)
         c->first_ms = now_ms();
     c->n = 0;
@@ -138,6 +162,7 @@ static void *worker(void *arg)
         memset(&c, 0, sizeof c);
         c.t_in_ms = u.t_in_ms;
         c.first_ms = -1;
+        c.cut0 = assist_cuts();
         double t0 = now_ms();
         PttsResult r;
         memset(&r, 0, sizeof r);
@@ -149,7 +174,9 @@ static void *worker(void *arg)
         double audio_s = c.samples / (double)CAB_RATE;
         pthread_mutex_lock(&lock);
         stat_.busy = 0;
-        if (cancel_now)
+        if (c.cut)
+            stat_.cut++;
+        else if (cancel_now)
             stat_.cancelled++;
         else
             stat_.spoken++;
@@ -161,9 +188,9 @@ static void *worker(void *arg)
         if (!ok && !cancel_now)
             fprintf(stderr, "ttsd: speak failed: %s\n", ptts_last_error(tts));
         printf("{\"ev\":\"spoke\",\"chars\":%zu,\"audio_s\":%.2f,\"first_audio_ms\":%.0f,"
-               "\"synth_ms\":%.0f,\"rtf\":%.2f,\"cancelled\":%s}\n",
+               "\"synth_ms\":%.0f,\"rtf\":%.2f,\"cancelled\":%s,\"cut\":%s}\n",
                strlen(u.text), audio_s, s.last_ttfa_ms, t1 - t0, s.last_rtf,
-               cancel_now ? "true" : "false");
+               cancel_now && !c.cut ? "true" : "false", c.cut ? "true" : "false");
         fflush(stdout);
     }
     return NULL;
@@ -258,8 +285,8 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
     pthread_mutex_unlock(&lock);
     char b[256];
     int n = snprintf(b, sizeof b,
-                     "%s  queued %u  spoken %u  cancelled %u  first audio %.0f ms  rtf %.2f\n",
-                     s.busy ? "speaking" : "idle", s.queued, s.spoken, s.cancelled,
+                     "%s  queued %u  spoken %u  cancelled %u  cut %u  first audio %.0f ms  rtf %.2f\n",
+                     s.busy ? "speaking" : "idle", s.queued, s.spoken, s.cancelled, s.cut,
                      s.last_ttfa_ms, s.last_rtf);
     if (n < 0)
         n = 0;

@@ -24,6 +24,7 @@ repository. Written for readers who know software but not QNX or trucks.
 | **`mlockall`** | Keeps all of a program's memory in RAM, so nothing on the alert path waits for memory to be loaded. |
 | **secpol** | QNX security policy: rules that say what each program may do (open which paths, use the network, change priorities). CoDriver RT will use it to keep the AI away from the vehicle bus and the network. |
 | **`pidin`** | The QNX process and thread viewer, like Task Manager. It shows each thread's priority and state. |
+| **`name_attach` / `name_open`** | QNX's way to give a message channel a name (here `codriver/guardian`) so another process can find it and send to it. |
 | **`slay`** | The QNX command to stop a running program by name. |
 | **`procnto`** | The QNX kernel and process manager. |
 | **QEMU / KVM** | The virtual machine software used to run QNX on the development laptop. Timings measured in it show how the design behaves; a given truck computer would have its own numbers. |
@@ -39,6 +40,9 @@ repository. Written for readers who know software but not QNX or trucks.
 | **FMCSA** | The US Federal Motor Carrier Safety Administration, which sets the HOS rules. |
 | **ELD** | Electronic Logging Device: records a driver's duty status for HOS. Our duty log is hash-chained so edits are detectable. |
 | **TTC** | Time to collision: the gap to the vehicle ahead divided by the closing speed. |
+| **Service plaza** | A rest stop built into a toll road, with fuel, food and truck parking. The Ohio Turnpike has 14. |
+| **Milepost** | The distance marker along a highway; brain works out the truck's milepost from the odometer and the trip plan. |
+| **DD, VDHR, LFE** | J1939 messages for fuel level (Dash Display), the odometer (High Resolution Vehicle Distance) and fuel economy (Fuel Economy, Liquid). |
 | **FCW** | Forward collision warning: the alert raised when TTC drops below 2.7 seconds. |
 
 ## Speech and AI
@@ -50,6 +54,10 @@ repository. Written for readers who know software but not QNX or trucks.
 | **TTS** | Text to speech. The voice is Phonon (Trevor). |
 | **Wake word** | The name that makes the assistant listen: "Loomy". |
 | **LLM** | Large language model; here a small one (Qwen3.5 2B) running on QNX, with no network. |
+| **Grammar-constrained output** | The language model is only allowed to produce text matching a fixed pattern, here one of five tool names, so a wrong format is impossible. |
+| **KV cache / state snapshot** | The model's working memory of the text it has read. brain reads its fixed instructions once, saves that memory, and restores it for each question, so it only has to read the new words. |
+| **Fact check** | brain's rule that the model's sentence may only contain numbers from the tool's facts (or the driver's words); otherwise a fixed sentence is spoken. |
+| **Driver workload** | guardian's judgement that the driver is busy (a hazard, hard braking or heavy braking, and 5 s after); the assistant waits until it is low. |
 | **PCM** | Raw, uncompressed audio samples. |
 
 ## Tooling

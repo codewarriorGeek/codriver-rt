@@ -1,0 +1,34 @@
+== voiced
+voiced: mic stream started
+{"ev":"command","t":6.40,"via":"wake","speech_ms":3104,"asr_ms":424,"text":"How long can I still drive today?"}
+{"ev":"command","t":16.70,"via":"wake","speech_ms":2400,"asr_ms":285,"text":"where can I park tonight?"}
+{"ev":"command","t":32.48,"via":"wake","speech_ms":2144,"asr_ms":326,"text":"What's my fuel range?"}
+{"ev":"stream_end","audio_s":106.98,"commands":3,"wakes":3,"ignored":0,"dropped":0}
+== brain
+{"ev":"request","n":1,"tool":"hos","route_ms":703,"prompt_tokens":21,"text":"How long can I still drive today?"}
+{"ev":"speak","tool":"hos","phrase":"llm","phrase_ms":1890,"words":14,"repeat":false,"sent":true,"text":"You can drive for 2 hours 30 minutes before your required break is due."}
+{"ev":"answered","tool":"hos","total_ms":4745}
+{"ev":"request","n":2,"tool":"parking","route_ms":663,"prompt_tokens":19,"text":"where can I park tonight?"}
+{"ev":"speak","tool":"parking","phrase":"llm","phrase_ms":2175,"words":14,"repeat":false,"sent":true,"text":"You can park at Great Lakes, milepost 170, which is about 9 minutes ahead."}
+{"ev":"answered","tool":"parking","total_ms":5937}
+{"ev":"request","n":3,"tool":"fuel","route_ms":578,"prompt_tokens":19,"text":"What's my fuel range?"}
+{"ev":"speak","tool":"fuel","phrase":"llm","phrase_ms":1871,"words":14,"repeat":false,"sent":true,"text":"You have about 1060 miles of range with the current 58 percent fuel level."}
+{"ev":"interrupted","tool":"fuel","after_ms":324}
+{"ev":"speak","tool":"fuel","phrase":"llm","phrase_ms":1963,"words":19,"repeat":true,"sent":true,"text":"Earlier you asked about fuel. You have about 1060 miles of range with the current 58 percent fuel level."}
+{"ev":"answered","tool":"fuel","total_ms":7539}
+== guardian
+{"ev":"fcw","t_sim":35.70,"ttc":2.63,"speed":100.0,"lead_m":38.0,"lead_kmh":48.0,"decide_us":14.0,"request_us":34.1}
+{"ev":"workload","level":"high"}
+{"ev":"fcw_clear","t_sim":39.90,"ttc":4.15}
+{"ev":"workload","level":"low"}
+{"ev":"vehicle_data","state":"stale"}
+== ttsd
+{"ev":"spoke","chars":71,"audio_s":4.48,"first_audio_ms":217,"synth_ms":1165,"rtf":0.26,"cancelled":false,"cut":false}
+{"ev":"spoke","chars":74,"audio_s":5.60,"first_audio_ms":264,"synth_ms":1641,"rtf":0.29,"cancelled":false,"cut":false}
+{"ev":"spoke","chars":74,"audio_s":0.16,"first_audio_ms":-1,"synth_ms":291,"rtf":1.82,"cancelled":false,"cut":true}
+{"ev":"spoke","chars":104,"audio_s":7.20,"first_audio_ms":299,"synth_ms":1877,"rtf":0.26,"cancelled":false,"cut":false}
+== cabaudio
+{"ev":"play","level":"ASSIST","clip":"assist","cut":"","lat_us":0.0}
+{"ev":"play","level":"ASSIST","clip":"assist","cut":"","lat_us":0.0}
+{"ev":"play","level":"SAFETY","clip":"fcw","cut":"","lat_us":66.0}
+{"ev":"play","level":"ASSIST","clip":"assist","cut":"","lat_us":0.0}

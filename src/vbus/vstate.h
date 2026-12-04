@@ -13,6 +13,14 @@
 
 #include "j1939.h"
 
+#define VSTATE_DUTY_LOG 32
+
+typedef struct {
+    int64_t t_us;         /* scenario clock of the change */
+    uint8_t duty;         /* hos_status_t */
+    uint8_t pad[7];
+} vduty_t;
+
 typedef struct {
     uint32_t frames;      /* CAN frames applied since the last simulator restart */
     uint32_t valid;       /* J1939_SIG_* seen at least once */
@@ -31,6 +39,14 @@ typedef struct {
     double accel_mps2;
     double lead_kmh;
     double lead_m;
+    double distance_km;   /* odometer */
+    double econ_kmpl;     /* average fuel economy */
+    double fuel_pct;      /* fuel level */
+    /* the last VSTATE_DUTY_LOG duty changes, oldest first; duty_changes
+     * counts all of them, so a reader can tell whether it missed any */
+    uint32_t n_duty_log;
+    uint32_t pad2;
+    vduty_t duty_log[VSTATE_DUTY_LOG];
 } vstate_t;
 
 /* Applies one decoded packet that arrived at rx_ns. A packet with sequence

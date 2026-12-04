@@ -165,6 +165,7 @@ static void play_chunk(void)
     stat_.playing = arb.playing;
     stat_.preempts = arb.preempts;
     stat_.assist_cut = arb.assist_cut;
+    stat_.queued_assist = arb.queued[CAB_ASSIST];
     pthread_mutex_unlock(&lock);
 
     p.type = PCM_DATA;
@@ -188,13 +189,19 @@ static void play_chunk(void)
     }
     pthread_mutex_unlock(&lock);
 
-    if (ci.seg_start)
+    static int last_level = -1;
+    int starts = ci.seg_start && !(ci.level == CAB_ASSIST && last_level == CAB_ASSIST && ci.cut_level < 0);
+    if (ci.audio)
+        last_level = ci.level;
+    else if (ci.level < 0)
+        last_level = -1;
+    if (starts)
         printf("{\"ev\":\"play\",\"level\":\"%s\",\"clip\":\"%s\",\"cut\":\"%s\",\"lat_us\":%.1f}\n",
                cab_level_name(ci.level), ci.name, ci.cut_level >= 0 ? cab_level_name(ci.cut_level) : "",
                lat / 1e3);
-    else if (ci.cut_level >= 0)
+    else if (ci.cut_level >= 0 && !starts)
         printf("{\"ev\":\"cut\",\"level\":\"%s\"}\n", cab_level_name(ci.cut_level));
-    if (ci.seg_start || ci.cut_level >= 0)
+    if (starts || ci.cut_level >= 0)
         fflush(stdout);
 }
 
@@ -298,6 +305,7 @@ static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb)
     case CAB_DCMD_STATUS: {
         cab_status_t s;
         pthread_mutex_lock(&lock);
+        stat_.queued_assist = arb.queued[CAB_ASSIST];
         s = stat_;
         pthread_mutex_unlock(&lock);
         memset(&msg->o, 0, sizeof msg->o);
@@ -331,7 +339,10 @@ static int io_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
     }
     pthread_mutex_lock(&lock);
     int rc = arb_push(&arb, CAB_ASSIST, pcm, nb / 2, 1, 0, "assist");
+    stat_.assist_cut = arb.assist_cut;
     pthread_mutex_unlock(&lock);
+    if (rc == -2)
+        return EBUSY; /* a safety alert has the speaker */
     if (rc < 0)
         return ENOMEM;
     _IO_SET_WRITE_NBYTES(ctp, nb);

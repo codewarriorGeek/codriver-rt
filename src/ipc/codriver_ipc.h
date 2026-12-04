@@ -5,6 +5,7 @@
  *   /dev/vehicle    vbusd     read-only vehicle state; pulses on updates
  *   /dev/cabaudio   cabaudio  the cab speaker: alerts by name, assistant PCM
  *   /dev/tts        ttsd      text to speech: write text, it is spoken at ASSIST level
+ *   /dev/hos        hosd      hours-of-service clocks from the duty log
  *
  * Every call is a QNX message (devctl, read or write on the resource
  * manager), so the server thread runs at the caller's priority (priority
@@ -19,11 +20,13 @@
 #include <stdint.h>
 #include <sys/neutrino.h>
 
+#include "../hos/hos.h"
 #include "../vbus/vstate.h"
 
 #define VBUS_PATH "/dev/vehicle"
 #define CAB_PATH "/dev/cabaudio"
 #define TTS_PATH "/dev/tts"
+#define HOS_PATH "/dev/hos"
 
 /* vbusd: copy of the current vehicle state */
 #define VBUS_DCMD_GET_STATE __DIOF(_DCMD_MISC, 0x40, vstate_t)
@@ -52,6 +55,8 @@ typedef struct {
     uint64_t last_lat_ns;   /* cause to first alert audio sent, last SAFETY alert */
     uint64_t max_lat_ns;
     uint64_t sum_lat_ns;
+    uint32_t queued_assist; /* ASSIST segments waiting or playing */
+    uint32_t pad;
 } cab_status_t;
 
 /* cabaudio: queue a pre-rendered clip at a level */
@@ -75,11 +80,42 @@ typedef struct {
     uint32_t cancelled;
     double last_ttfa_ms;    /* text received to first audio sent to cabaudio */
     double last_rtf;        /* synthesis time / audio time */
+    uint32_t cut;           /* utterances cut off by a higher-level message in cabaudio */
+    uint32_t pad;
 } tts_status_t;
 
 /* ttsd: stop speaking, drop the queue, and flush cabaudio's ASSIST level */
 #define TTS_DCMD_CANCEL __DION(_DCMD_MISC, 0x60)
 #define TTS_DCMD_STATUS __DIOF(_DCMD_MISC, 0x61, tts_status_t)
+
+/* hosd: the clocks now (scenario clock), from the duty log vbusd collects */
+typedef struct {
+    hos_clocks_t clocks;
+    int64_t now;            /* UTC seconds the clocks were computed for */
+    int32_t duty;           /* hos_status_t */
+    uint32_t log_len;       /* duty records in the hash-chained log */
+    uint32_t chain_ok;      /* 1 when the hash chain verifies */
+    uint32_t valid;         /* 0 until the first duty record arrives */
+} hos_report_t;
+#define HOS_DCMD_GET __DIOF(_DCMD_MISC, 0x70, hos_report_t)
+
+/* guardian: answers "how busy is the driver?" on a named channel
+ * (name_open(GUARDIAN_NAME, 0), then MsgSend). A separate low-priority
+ * thread serves it, so a query from brain never lowers the priority of the
+ * thread that watches for hazards. */
+#define GUARDIAN_NAME "codriver/guardian"
+#define GUARDIAN_MSG_GET 0x1001 /* above _IO_MAX: not a system message */
+typedef struct {
+    uint16_t type;          /* GUARDIAN_MSG_GET */
+    uint16_t zero;
+} guardian_msg_t;
+typedef struct {
+    int32_t workload;       /* 1: high (hazard, hard braking, heavy braking, or just after) */
+    int32_t fcw;            /* 1: forward collision warning active */
+    int32_t stale;          /* 1: vehicle data stopped */
+    uint32_t n_fcw;
+    double ttc;             /* s, -1 if none */
+} guardian_state_t;
 
 /* Pulse codes used inside the processes */
 #define PULSE_TICK (_PULSE_CODE_MINAVAIL + 0)
@@ -90,5 +126,6 @@ typedef struct {
 #define PRIO_GUARDIAN 50
 #define PRIO_CABAUDIO 45
 #define PRIO_VBUSD 40
+#define PRIO_HOSD 30
 
 #endif

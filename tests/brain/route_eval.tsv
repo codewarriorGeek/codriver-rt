@@ -1,0 +1,29 @@
+# expected_tool<TAB>request. Requests as voiced delivers them (wake word removed).
+hos	How long can I still drive today?
+hos	How many hours do I have left?
+hos	When is my break due?
+hos	Do I need to take a break soon?
+hos	How much driving time is left on my clock?
+hos	Am I close to my 11 hours?
+hos	how much longer can I keep going
+parking	Where can I park tonight?
+parking	Is there a truck stop coming up?
+parking	Where is the next truck stop with open parking?
+parking	Where can I take my break?
+parking	Find me a rest area.
+parking	Any service plaza ahead?
+fuel	What's my fuel range?
+fuel	How much fuel do I have left?
+fuel	Do I need to fill up soon?
+fuel	How far can I go on this tank?
+# diesel is sold at the service plazas, which only the parking table knows
+parking	where's the next place to get diesel
+vehicle	How fast am I going?
+vehicle	What's my speed?
+vehicle	What does the odometer say?
+vehicle	How's the truck doing?
+other	Tell me a joke.
+other	Call my dispatcher.
+other	Play some country music.
+other	What's the weather like in Chicago?
+other	What time is it in Denver?

@@ -1,1 +1,3 @@
 build/
+build-qnx/
+__pycache__/

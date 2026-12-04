@@ -58,7 +58,7 @@ Details and the build script: `ports/phonon/`.
 
 ```
 ports/phonon/build.sh prepare && (source ~/qnx800/qnxsdp-env.sh && ports/phonon/build.sh build)
-make ttsd CC="qcc -Vgcc_ntox86_64"
+make BUILD=build-qnx ttsd CC="qcc -Vgcc_ntox86_64"
 # on QNX, with cabaudio running; the model folder holds voices/Trevor.safetensors
 ./ttsd -m /data/models/phonon-31m-en -v Trevor
 echo "You can drive for five hours and twenty minutes." > /dev/tts
