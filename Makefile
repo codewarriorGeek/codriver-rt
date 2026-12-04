@@ -95,6 +95,11 @@ $(BUILD)/brain: src/brain/brain.cpp $(BUILD)/brain_hos.o src/ipc/codriver_ipc.h 
 	$(CXX) -std=gnu++17 -O2 -Wall -Wextra -Werror -I$(LLAMA)/include -I$(LLAMA)/ggml/include \
 	  -o $@ src/brain/brain.cpp $(BUILD)/brain_hos.o $(LLIBS) $(NETLIBS) -lm
 
+$(BUILD)/warden: src/warden/warden.c src/ipc/codriver_ipc.h | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ src/warden/warden.c
+
+warden: $(BUILD)/warden
+
 brain: $(BUILD)/brain $(BUILD)/ask
 
 $(BUILD)/ask: src/brain/ask.c | $(BUILD)
@@ -128,4 +133,4 @@ test: $(TESTS)
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all test clean vbusdump sayout voiced safety ttsd hosd brain
+.PHONY: all test clean vbusdump sayout voiced safety ttsd hosd brain warden

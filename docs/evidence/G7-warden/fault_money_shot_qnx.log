@@ -1,0 +1,23 @@
+== warden
+{"ev":"died","name":"guardian","pid":857595929,"why":"signal 11","up_ms":196150}
+{"ev":"restarted","name":"guardian","pid":858116098,"after_ms":1}
+{"ev":"recovered","name":"guardian","mttr_ms":48,"restarts":1}
+{"ev":"died","name":"brain","pid":857612316,"why":"signal 11","up_ms":231893}
+{"ev":"restarted","name":"brain","pid":858275858,"after_ms":1}
+{"ev":"recovered","name":"brain","mttr_ms":12886,"restarts":1}
+== guardian
+{"ev":"guardian_ready","prio":50,"tick_ms":10,"ttc_on":2.7,"audio":true}
+{"ev":"fcw","t_sim":35.70,"ttc":2.63,"speed":100.0,"lead_m":38.0,"lead_kmh":48.0,"decide_us":13.8,"request_us":52.7}
+{"ev":"workload","level":"high"}
+{"ev":"fcw_clear","t_sim":39.90,"ttc":4.15}
+{"ev":"workload","level":"low"}
+== cabaudio
+{"ev":"play","level":"ASSIST","clip":"assist","cut":"","lat_us":0.0}
+{"ev":"play","level":"SAFETY","clip":"fcw","cut":"ASSIST","lat_us":136.9}
+{"ev":"play","level":"ASSIST","clip":"assist_restarted","cut":"","lat_us":0.0}
+== brain
+{"ev":"request","n":1,"tool":"fuel","route_ms":864,"prompt_tokens":19,"text":"What is my fuel range?"}
+{"ev":"speak","tool":"fuel","phrase":"llm","phrase_ms":1669,"words":12,"repeat":false,"sent":true,"text":"You have about 1060 miles of range with your current fuel level."}
+{"ev":"brain_ready","model":"/data/models/qwen35-2b-q4_k_m.gguf","load_ms":12848,"system_prompt_tokens":314,"plazas":14,"route":"the Ohio Turnpike, I-80 westbound","phrase":"llm","udp":47400,"sched":"sporadic 10/3 60ms/100ms","services":{"vehicle":true,"hos":true,"cabaudio":true,"tts":true,"guardian":true}}
+== ttsd
+{"ev":"spoke","chars":64,"audio_s":4.80,"first_audio_ms":211,"synth_ms":1573,"rtf":0.33,"cancelled":false,"cut":false}

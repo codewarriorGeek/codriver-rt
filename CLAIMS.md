@@ -20,6 +20,8 @@ Target: QNX 8.0 (SDP 8.0, Build 141) on QEMU x86_64, 4 CPUs, 6 GB RAM, built wit
 | Model's answers pass the fact check | 22 of 22 answers that needed a number; phrase 1.45 s mean | same run | same file |
 | Spoken question to spoken answer on QNX | 3 of 3 voice questions answered correctly; an answer refused during the collision warning was repeated after it ("Earlier you asked about fuel...") | `tools/qnx/stack_up.sh`, `tools/demo/drive_and_talk.py` (see `docs/G6-brain-on-qnx.md`) | `docs/evidence/G6-brain/voice_loop_*` |
 | Response time, end of speech to first word of the answer | about 3.5 to 4 s (single runs) | same | `docs/evidence/G6-brain/voice_loop_money_shot_qnx.log` |
+| Crashed safety monitor recovers fast | guardian killed with SIGSEGV mid-drive: restarted after 1 ms, ready 48 ms after the crash; the collision warning 15 s later fired normally (137 µs) | `tools/qnx/stack_up.sh`, then `slay -s SIGSEGV guardian` during `drivesim.py money_shot` | `docs/evidence/G7-warden/fault_money_shot_qnx.log` |
+| Crashed assistant recovers | brain killed mid-answer: back in 12.9 s (model reload), "Assistant restarted" spoken; safety path unaffected | same run | same file |
 | Voice-out stream QNX to host | 276 packets, 0 lost, byte-for-byte identical | see `docs/G2-voiceout-on-qnx.md` | `docs/G2-voiceout-on-qnx.md` |
 
 ## Planned (not yet measured; do not quote until moved up)

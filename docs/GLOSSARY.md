@@ -25,6 +25,9 @@ repository. Written for readers who know software but not QNX or trucks.
 | **secpol** | QNX security policy: rules that say what each program may do (open which paths, use the network, change priorities). CoDriver RT will use it to keep the AI away from the vehicle bus and the network. |
 | **`pidin`** | The QNX process and thread viewer, like Task Manager. It shows each thread's priority and state. |
 | **`name_attach` / `name_open`** | QNX's way to give a message channel a name (here `codriver/guardian`) so another process can find it and send to it. |
+| **Death pulse** | A notification the QNX process manager sends when a process dies (`procmgr_event_notify_add`); warden uses it to restart a crashed service at once. |
+| **SIGSEGV** | The signal a program gets when it crashes on a bad memory access; used to simulate a crash. |
+| **MTTR** | Mean time to recovery: from a crash until the restarted service is ready again. |
 | **`slay`** | The QNX command to stop a running program by name. |
 | **`procnto`** | The QNX kernel and process manager. |
 | **QEMU / KVM** | The virtual machine software used to run QNX on the development laptop. Timings measured in it show how the design behaves; a given truck computer would have its own numbers. |
