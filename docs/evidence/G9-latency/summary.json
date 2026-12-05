@@ -1,0 +1,130 @@
+[
+ {
+  "config": "idle",
+  "label": "idle",
+  "fcw_raised": 2999,
+  "alerts_played": 2999,
+  "replaced_before_playing": 0,
+  "llm_generations_during_run": 0,
+  "alert": {
+   "p50": 103.7,
+   "p90": 246.2,
+   "p99": 427.2,
+   "p99_9": 1751.0,
+   "max": 3331.2
+  },
+  "decide": {
+   "p50": 10.6,
+   "p90": 41.6,
+   "p99": 130.2,
+   "p99_9": 610.6,
+   "max": 1536.8
+  },
+  "request": {
+   "p50": 36.1,
+   "p90": 111.8,
+   "p99": 260.9,
+   "p99_9": 1120.8,
+   "max": 2255.8
+  },
+  "within_1ms": 2987,
+  "within_10ms": 2999,
+  "within_100ms": 2999
+ },
+ {
+  "config": "llm",
+  "label": "LLM busy",
+  "fcw_raised": 3000,
+  "alerts_played": 3000,
+  "replaced_before_playing": 0,
+  "llm_generations_during_run": 121,
+  "alert": {
+   "p50": 197.5,
+   "p90": 317.1,
+   "p99": 388.8,
+   "p99_9": 728.9,
+   "max": 5573.8
+  },
+  "decide": {
+   "p50": 7.4,
+   "p90": 13.3,
+   "p99": 40.9,
+   "p99_9": 104.9,
+   "max": 5384.3
+  },
+  "request": {
+   "p50": 42.1,
+   "p90": 70.1,
+   "p99": 122.1,
+   "p99_9": 286.9,
+   "max": 5419.7
+  },
+  "within_1ms": 2997,
+  "within_10ms": 3000,
+  "within_100ms": 3000
+ },
+ {
+  "config": "llm_hogs",
+  "label": "LLM + CPU hogs",
+  "fcw_raised": 3000,
+  "alerts_played": 3000,
+  "replaced_before_playing": 0,
+  "llm_generations_during_run": 1,
+  "alert": {
+   "p50": 63.5,
+   "p90": 85.7,
+   "p99": 188.5,
+   "p99_9": 302.6,
+   "max": 318.8
+  },
+  "decide": {
+   "p50": 4.4,
+   "p90": 7.6,
+   "p99": 16.8,
+   "p99_9": 42.4,
+   "max": 47.8
+  },
+  "request": {
+   "p50": 13.7,
+   "p90": 20.7,
+   "p99": 50.8,
+   "p99_9": 83.0,
+   "max": 93.0
+  },
+  "within_1ms": 3000,
+  "within_10ms": 3000,
+  "within_100ms": 3000
+ },
+ {
+  "config": "naive",
+  "label": "naive: one priority",
+  "fcw_raised": 2970,
+  "alerts_played": 2970,
+  "replaced_before_playing": 0,
+  "llm_generations_during_run": 1,
+  "alert": {
+   "p50": 19004.9,
+   "p90": 22982.6,
+   "p99": 27923.1,
+   "p99_9": 31010.9,
+   "max": 32012.5
+  },
+  "decide": {
+   "p50": 8001.2,
+   "p90": 10988.0,
+   "p99": 12004.3,
+   "p99_9": 15997.3,
+   "max": 16016.5
+  },
+  "request": {
+   "p50": 14014.5,
+   "p90": 16019.3,
+   "p99": 20005.1,
+   "p99_9": 23995.9,
+   "max": 24013.1
+  },
+  "within_1ms": 0,
+  "within_10ms": 15,
+  "within_100ms": 2970
+ }
+]

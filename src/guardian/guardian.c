@@ -13,7 +13,10 @@
  * only sends small fixed-size messages, so its worst case is short and
  * bounded.
  *
- *   guardian [-n]     -n: log only, do not request audio
+ *   guardian [-n] [-r REARM_S]
+ *     -n  log only, do not request audio
+ *     -r  re-arm the forward collision warning after REARM_S (default 3 s;
+ *         the latency harness uses 0 to raise thousands of alerts)
  */
 #define _QNX_SOURCE
 #include <devctl.h>
@@ -52,8 +55,8 @@ static void *query_server(void *arg)
     (void)arg;
     struct sched_param sp;
     memset(&sp, 0, sizeof sp);
-    sp.sched_priority = 10;
-    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    sp.sched_priority = cd_prio(10);
+    pthread_setschedparam(pthread_self(), cd_policy(SCHED_FIFO), &sp);
     name_attach_t *att = name_attach(NULL, GUARDIAN_NAME, 0);
     if (!att) {
         perror("guardian: name_attach");
@@ -120,12 +123,19 @@ static void request(int cab, int level, const char *clip, uint64_t t_event)
 
 int main(int argc, char **argv)
 {
-    int log_only = argc > 1 && !strcmp(argv[1], "-n");
+    int log_only = 0;
+    double rearm_s = -1;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "-n"))
+            log_only = 1;
+        else if (!strcmp(argv[i], "-r") && i + 1 < argc)
+            rearm_s = atof(argv[++i]); /* latency harness: re-arm after this many seconds */
+    }
 
     struct sched_param sp;
     memset(&sp, 0, sizeof sp);
-    sp.sched_priority = PRIO_GUARDIAN;
-    int rc = pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    sp.sched_priority = cd_prio(PRIO_GUARDIAN);
+    int rc = pthread_setschedparam(pthread_self(), cd_policy(SCHED_FIFO), &sp);
     if (rc)
         fprintf(stderr, "guardian: SCHED_FIFO %d failed: %s\n", PRIO_GUARDIAN, strerror(rc));
 
@@ -140,7 +150,7 @@ int main(int argc, char **argv)
     /* vbusd pulses us after every frame; QNX 8 wants server-delivered
      * events registered with the kernel against that server connection */
     struct sigevent vev;
-    SIGEV_PULSE_INIT(&vev, coid, PRIO_GUARDIAN, PULSE_VBUS, 0);
+    SIGEV_PULSE_INIT(&vev, coid, cd_prio(PRIO_GUARDIAN), PULSE_VBUS, 0);
     if (MsgRegisterEvent(&vev, vfd) == -1)
         perror("guardian: MsgRegisterEvent");
     rc = devctl(vfd, VBUS_DCMD_NOTIFY, &vev, sizeof vev, NULL);
@@ -151,7 +161,7 @@ int main(int argc, char **argv)
 
     /* 10 ms watchdog tick */
     struct sigevent tev;
-    SIGEV_PULSE_INIT(&tev, coid, PRIO_GUARDIAN, PULSE_TICK, 0);
+    SIGEV_PULSE_INIT(&tev, coid, cd_prio(PRIO_GUARDIAN), PULSE_TICK, 0);
     timer_t tid;
     if (timer_create(CLOCK_MONOTONIC, &tev, &tid) == -1) {
         perror("guardian: timer_create");
@@ -167,7 +177,10 @@ int main(int argc, char **argv)
         perror("guardian: mlockall");
 
     hz_t hz;
-    hz_init(&hz, hz_default_params());
+    hz_params_t hp = hz_default_params();
+    if (rearm_s >= 0)
+        hp.rearm_s = rearm_s;
+    hz_init(&hz, hp);
     pthread_t qth;
     pthread_create(&qth, NULL, query_server, NULL);
     printf("{\"ev\":\"guardian_ready\",\"prio\":%d,\"tick_ms\":10,\"ttc_on\":%.1f,\"audio\":%s}\n",

@@ -264,6 +264,18 @@ static void test_arbiter(void)
     arb_next(&a, out, 40, &ci);
     CHECK(ci.level == -1);
 
+    /* a newer safety alert replaces the one playing, and starts at once */
+    arb_free(&a);
+    arb_init(&a);
+    arb_push(&a, CAB_SAFETY, A, 100, 0, 1, "old");
+    arb_next(&a, out, 40, &ci);
+    CHECK(arb_push(&a, CAB_SAFETY, B, 100, 0, 2, "new") == 0);
+    arb_next(&a, out, 40, &ci);
+    CHECK(ci.level == CAB_SAFETY && ci.seg_start && ci.t_event_ns == 2 && out[0] == 2);
+    CHECK(a.safety_replaced == 1 && a.queued[CAB_SAFETY] == 1);
+    arb_free(&a);
+    arb_init(&a);
+
     /* owned buffers are freed (checked under ASan), bad input rejected */
     int16_t *own = malloc(80 * sizeof *own);
     memset(own, 0, 80 * sizeof *own);

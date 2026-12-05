@@ -124,6 +124,14 @@ static std::string fmt(const char *f, ...)
 
 static void set_sporadic(int hi, int lo, int budget_ms, int period_ms)
 {
+    if (cd_flat()) { /* harness "naive" config: one priority for all, round-robin */
+        struct sched_param fp;
+        memset(&fp, 0, sizeof fp);
+        fp.sched_priority = cd_flat();
+        pthread_setschedparam(pthread_self(), SCHED_RR, &fp);
+        (void)hi; (void)lo; (void)budget_ms; (void)period_ms;
+        return;
+    }
 #if defined(__QNX__) && defined(SCHED_SPORADIC)
     struct sched_param sp;
     memset(&sp, 0, sizeof sp);

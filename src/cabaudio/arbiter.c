@@ -75,6 +75,11 @@ int arb_push(cab_arb_t *a, cab_level_t level, const int16_t *pcm, size_t n, int 
     if (name) {
         strncpy(s->name, name, sizeof s->name - 1);
     }
+    /* the newest safety alert replaces one still queued or playing */
+    if (level == CAB_SAFETY && a->head[CAB_SAFETY]) {
+        arb_flush(a, CAB_SAFETY);
+        a->safety_replaced++;
+    }
     /* no assistant speech while a safety alert is queued or playing: it would
      * only start after the alert, while the driver is still busy */
     if (level == CAB_ASSIST && (a->head[CAB_SAFETY] || a->playing == CAB_SAFETY)) {

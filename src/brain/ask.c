@@ -3,6 +3,8 @@
  * (a JSON event on the codriver/brain channel).
  *
  *   ask "how long can I still drive?"
+ *   ask --burn N      latency-harness load: the running brain generates N answers
+ *                     back to back (nothing is spoken)
  *   ask --probe N     make the running brain run its security probe N times
  *                     (results in brain's log; see probe() in brain.cpp)
  */
@@ -37,6 +39,8 @@ int main(int argc, char **argv)
     int n;
     if (argc == 3 && !strcmp(argv[1], "--probe"))
         n = snprintf(m.json, sizeof m.json, "{\"ev\":\"probe\",\"n\":\"%d\"}", atoi(argv[2]));
+    else if (argc == 3 && !strcmp(argv[1], "--burn"))
+        n = snprintf(m.json, sizeof m.json, "{\"ev\":\"burn\",\"n\":\"%d\"}", atoi(argv[2]));
     else
         n = snprintf(m.json, sizeof m.json, "{\"ev\":\"command\",\"via\":\"typed\",\"text\":\"%s\"}", text);
     m.len = (uint16_t)n;

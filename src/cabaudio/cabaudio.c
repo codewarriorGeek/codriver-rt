@@ -85,8 +85,8 @@ static void set_fifo(int prio)
 {
     struct sched_param sp;
     memset(&sp, 0, sizeof sp);
-    sp.sched_priority = prio;
-    int rc = pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    sp.sched_priority = cd_prio(prio);
+    int rc = pthread_setschedparam(pthread_self(), cd_policy(SCHED_FIFO), &sp);
     if (rc)
         fprintf(stderr, "cabaudio: SCHED_FIFO %d failed: %s\n", prio, strerror(rc));
 }
@@ -211,7 +211,7 @@ static void *playback(void *arg)
     set_fifo(PRIO_CABAUDIO);
     int coid = ConnectAttach(0, 0, chid, _NTO_SIDE_CHANNEL, 0);
     struct sigevent ev;
-    SIGEV_PULSE_INIT(&ev, coid, PRIO_CABAUDIO, PULSE_TICK, 0);
+    SIGEV_PULSE_INIT(&ev, coid, cd_prio(PRIO_CABAUDIO), PULSE_TICK, 0);
     timer_t tid;
     if (timer_create(CLOCK_MONOTONIC, &ev, &tid) == -1) {
         perror("cabaudio: timer_create");
@@ -259,7 +259,7 @@ static iofunc_attr_t attr;
 static void kick(void)
 {
     if (kick_coid >= 0)
-        MsgSendPulse(kick_coid, PRIO_GUARDIAN, PULSE_KICK, 0);
+        MsgSendPulse(kick_coid, cd_prio(PRIO_GUARDIAN), PULSE_KICK, 0);
 }
 
 static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb)

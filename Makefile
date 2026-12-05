@@ -100,6 +100,16 @@ $(BUILD)/warden: src/warden/warden.c src/ipc/codriver_ipc.h | $(BUILD)
 
 warden: $(BUILD)/warden
 
+$(BUILD)/hog: src/tools/hog.c | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ $<
+
+hog: $(BUILD)/hog
+
+$(BUILD)/telemetryd: src/telemetry/telemetryd.c src/vbus/vstate.c src/vbus/j1939.c src/hos/hos.c src/ipc/codriver_ipc.h | $(BUILD)
+	$(CC) $(QFLAGS) -o $@ $(filter %.c,$^) $(NETLIBS) -lm
+
+telemetryd: $(BUILD)/telemetryd
+
 brain: $(BUILD)/brain $(BUILD)/ask
 
 $(BUILD)/ask: src/brain/ask.c src/ipc/codriver_ipc.h | $(BUILD)
@@ -133,4 +143,4 @@ test: $(TESTS)
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all test clean vbusdump sayout voiced safety ttsd hosd brain warden
+.PHONY: all test clean vbusdump sayout voiced safety ttsd hosd brain warden hog telemetryd

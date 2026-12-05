@@ -11,7 +11,9 @@
  * a COMPLIANCE warning is rewound and replayed after the alert. Assistant
  * speech that is only queued when a safety alert starts is dropped too, and
  * none is accepted while an alert is queued or playing: it would otherwise
- * play straight after the alert, while the driver is still busy.
+ * play straight after the alert, while the driver is still busy. A new
+ * safety alert replaces one still queued or playing: the newest hazard is
+ * the one the driver must hear.
  *
  * The playback thread pulls fixed-size chunks with arb_next(); the gaps are
  * filled with silence so the output stream never stops.
@@ -44,6 +46,7 @@ typedef struct {
     uint32_t queued[CAB_NLEVELS];
     uint32_t preempts;      /* times a higher level cut a lower one */
     uint32_t assist_cut;    /* ASSIST replies dropped or refused because of an alert */
+    uint32_t safety_replaced; /* SAFETY alerts replaced by a newer one */
 } cab_arb_t;
 
 void arb_init(cab_arb_t *a);

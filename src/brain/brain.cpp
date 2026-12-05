@@ -53,6 +53,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <functional>
 #include <set>
 #include <string>
 #include <vector>
@@ -197,7 +198,10 @@ struct Llm {
         return true;
     }
 
-    std::string run(const std::string &user, const char *grammar, int max_tokens, int *n_prompt_new)
+    /* on_piece, if given, sees every generated piece; returning false stops
+     * the generation (used to stream the answer clause by clause). */
+    std::string run(const std::string &user, const char *grammar, int max_tokens, int *n_prompt_new,
+                    const std::function<bool(const std::string &)> &on_piece = nullptr)
     {
         std::vector<llama_token> toks = tokenize(chat(user));
         llama_memory_clear(llama_get_memory(ctx), true);
@@ -228,6 +232,8 @@ struct Llm {
             int n = llama_token_to_piece(vocab, t, piece, sizeof piece, 0, false);
             if (n > 0)
                 out.append(piece, n);
+            if (on_piece && n > 0 && !on_piece(std::string(piece, n)))
+                break;
             if (llama_decode(ctx, llama_batch_get_one(&t, 1)) != 0)
                 break;
         }
@@ -627,6 +633,14 @@ static Route load_route(const char *path)
 
 static void set_sporadic(int hi, int lo, int budget_ms, int period_ms)
 {
+    if (cd_flat()) { /* harness "naive" config: one priority for all, round-robin */
+        struct sched_param fp;
+        memset(&fp, 0, sizeof fp);
+        fp.sched_priority = cd_flat();
+        pthread_setschedparam(pthread_self(), SCHED_RR, &fp);
+        (void)hi; (void)lo; (void)budget_ms; (void)period_ms;
+        return;
+    }
     struct sched_param sp;
     memset(&sp, 0, sizeof sp);
     sp.sched_priority = hi;
@@ -852,13 +866,20 @@ struct Brain {
         return text;
     }
 
-    /* Works the answer out and speaks it, unless the driver got busy while
-     * the answer was being worked out: then it waits (returns false). */
+    /* Works the answer out and speaks it, clause by clause as the model writes
+     * it, unless the driver is busy: then it waits (returns false).
+     *
+     * The fact check is applied per clause, so the guarantee is unchanged:
+     *  - nothing is spoken until the text so far holds a number from the
+     *    facts (at a clause boundary), so the first words already carry it;
+     *  - every clause spoken has only numbers from the facts or the driver's
+     *    words; a clause that breaks this stops the answer before it is said;
+     *  - if the model never says a fact number, the template sentence is
+     *    spoken instead.
+     * Speaking the first clause while the rest is written saves about a
+     * second compared with waiting for the whole sentence. */
     bool speak(const Job &j, const char *prefix)
     {
-        double phrase_ms = 0;
-        bool ok = false;
-        std::string text = answer(j.request, j.tool, prefix, &phrase_ms, &ok);
         if (sv.workload()) {
             pending = j;
             pending.active = true;
@@ -866,15 +887,107 @@ struct Brain {
             fflush(stdout);
             return false;
         }
+        double t0 = now_ms();
+        Facts f = tools.run(j.tool);
+        Facts asked;
+        add_numbers(asked, j.request);
         cab_status_t cs;
         cut0 = sv.cab_status(&cs) ? cs.assist_cut : 0;
-        bool sent = sv.say(text);
         speaking = j;
         speaking.active = true;
         speaking.since = now_ms();
-        printf("{\"ev\":\"speak\",\"tool\":\"%s\",\"phrase\":\"%s\",\"phrase_ms\":%.0f,\"words\":%d,\"repeat\":%s,\"sent\":%s%s}\n",
-               j.tool.c_str(), ok ? "llm" : "template", phrase_ms,
-               (int)std::count(text.begin(), text.end(), ' ') + 1, prefix ? "true" : "false", sent ? "true" : "false",
+        if (prefix)
+            sv.say(prefix);
+
+        std::string spoken, pending_text, why;
+        bool any_fact = false, stopped = false;
+        int clauses = 0, words = 0;
+        double first_ms = -1;
+        auto count_words = [](const std::string &x) {
+            int n = 0;
+            bool in = false;
+            for (char c : x) {
+                bool w = !isspace((unsigned char)c);
+                if (w && !in)
+                    n++;
+                in = w;
+            }
+            return n;
+        };
+        /* tries to say the text held so far; returns false to stop generating */
+        auto flush = [&](bool final_) -> bool {
+            std::string c = trim(pending_text);
+            if (c.empty())
+                return true;
+            if (c.find('<') != std::string::npos || c.find('*') != std::string::npos) {
+                why = "markup";
+                return false;
+            }
+            bool has_fact = false;
+            for (const std::string &n : numbers_in(c)) {
+                if (!f.numbers.count(n) && !asked.numbers.count(n)) {
+                    why = "number " + n + " is not in the facts";
+                    return false;
+                }
+                has_fact = has_fact || f.numbers.count(n);
+            }
+            if (!any_fact && !has_fact && !f.numbers.empty()) {
+                if (final_)
+                    why = "no number from the facts";
+                return !final_; /* keep it until a fact number arrives */
+            }
+            if (words + count_words(c) > 28) {
+                why = "too long";
+                return false;
+            }
+            any_fact = any_fact || has_fact;
+            sv.say(c);
+            if (first_ms < 0)
+                first_ms = now_ms() - t0;
+            spoken += (spoken.empty() ? "" : " ") + c;
+            words += count_words(c);
+            clauses++;
+            pending_text.clear();
+            return true;
+        };
+
+        bool use_llm = phrase_llm && j.tool != "other";
+        if (use_llm) {
+            int newp = 0;
+            llm.run("ANSWER. Driver asked: " + j.request + "\nFacts: " + f.text, nullptr, 40, &newp,
+                    [&](const std::string &piece) {
+                        /* a clause ends at , . ; : ! ? followed by a space (not 1,060 or 2.5) */
+                        std::string t = trim(pending_text);
+                        if (!piece.empty() && piece[0] == ' ' && !t.empty() && strchr(",.;:!?", t.back())) {
+                            if (!flush(false)) {
+                                stopped = true;
+                                return false;
+                            }
+                        }
+                        pending_text += piece;
+                        return true;
+                    });
+            if (!stopped && !flush(true))
+                stopped = true;
+        }
+        bool template_used = !use_llm || spoken.empty();
+        if (template_used) {
+            if (use_llm)
+                printf("{\"ev\":\"fact_check\",\"tool\":\"%s\",\"result\":\"rejected\",\"why\":%s}\n",
+                       j.tool.c_str(), json_str(why).c_str());
+            sv.say(f.fallback);
+            spoken = f.fallback;
+            first_ms = now_ms() - t0;
+            clauses = 1;
+        } else if (stopped) {
+            printf("{\"ev\":\"fact_check\",\"tool\":\"%s\",\"result\":\"stopped\",\"why\":%s}\n", j.tool.c_str(),
+                   json_str(why).c_str());
+        }
+        std::string text = (prefix ? std::string(prefix) : "") + spoken;
+        printf("{\"ev\":\"speak\",\"tool\":\"%s\",\"phrase\":\"%s\",\"first_clause_ms\":%.0f,\"phrase_ms\":%.0f,"
+               "\"clauses\":%d,\"words\":%d,\"repeat\":%s%s}\n",
+               j.tool.c_str(), template_used ? "template" : "llm", first_ms, now_ms() - t0, clauses,
+               count_words(text), prefix ? "true" : "false",
                verbose ? (std::string(",\"text\":") + json_str(text)).c_str() : "");
         fflush(stdout);
         return true;
@@ -907,6 +1020,27 @@ struct Brain {
         }
         pending.active = false;
         speak(j, nullptr);
+    }
+
+    /* Latency-harness load (ask --burn N): N answer generations back to back
+     * in this process, under its own scheduling, whatever the workload. The
+     * text is thrown away; nothing is spoken. */
+    void burn(int n)
+    {
+        double t0 = now_ms();
+        long tokens = 0;
+        for (int i = 0; i < n; i++) {
+            int newp = 0;
+            std::string r = llm.run("ANSWER. Driver asked: How long can I still drive today?\nFacts: " + tools.hos().text,
+                                    nullptr, 40, &newp);
+            tokens += (long)r.size() / 4;
+            if (i % 20 == 0) {
+                printf("{\"ev\":\"burn\",\"done\":%d,\"of\":%d,\"s\":%.1f}\n", i + 1, n, (now_ms() - t0) / 1e3);
+                fflush(stdout);
+            }
+        }
+        printf("{\"ev\":\"burn_end\",\"generations\":%d,\"s\":%.1f}\n", n, (now_ms() - t0) / 1e3);
+        fflush(stdout);
     }
 
     /* Called every 100 ms. */
@@ -972,13 +1106,17 @@ int main(int argc, char **argv)
         fprintf(stderr, "brain: -m MODEL.gguf is required\n");
         return 2;
     }
+    /* before the model loads: ggml's worker threads inherit the policy */
+    set_sporadic(10, 3, 60, 100);
     if (eval_file) {
         /* --eval FILE: lines "expected_tool<TAB>request"; routes each, phrases
          * it from the live services, and scores routing and the fact check */
         static Brain e;
         e.phrase_llm = phrase_llm;
-        if (!e.llm.init(model, threads))
+        if (!e.llm.init(model, threads)) {
+            fprintf(stderr, "brain: cannot load %s (memory?)\n", model);
             return 1;
+        }
         int newp = 0;
         e.llm.make_snapshot();
         e.sv.open_all();
@@ -1015,9 +1153,6 @@ int main(int argc, char **argv)
                right, n, checked, n, n ? sum_route / n : 0, n ? sum_phrase / n : 0);
         return 0;
     }
-
-    /* before the model loads: ggml's worker threads inherit the policy */
-    set_sporadic(10, 3, 60, 100);
 
     static Brain b;
     b.phrase_llm = phrase_llm;
@@ -1059,6 +1194,8 @@ int main(int argc, char **argv)
                 b.on_request(text, now_ms());
             else if (ev == "probe" && json_get(line, "n", &text))
                 probe(std::max(1, std::min(10000, atoi(text.c_str())))); /* from ask --probe only */
+            else if (ev == "burn" && json_get(line, "n", &text))
+                b.burn(std::max(1, std::min(100000, atoi(text.c_str())))); /* from ask --burn only */
         }
         b.tick();
     }

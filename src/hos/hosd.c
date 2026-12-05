@@ -51,8 +51,8 @@ static void set_fifo(int prio)
 {
     struct sched_param sp;
     memset(&sp, 0, sizeof sp);
-    sp.sched_priority = prio;
-    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    sp.sched_priority = cd_prio(prio);
+    pthread_setschedparam(pthread_self(), cd_policy(SCHED_FIFO), &sp);
 }
 
 static void hex(const uint8_t *h, char *out)

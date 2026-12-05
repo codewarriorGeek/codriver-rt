@@ -16,7 +16,9 @@
 #define CODRIVER_IPC_H
 
 #include <devctl.h>
+#include <sched.h>
 #include <signal.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <sys/neutrino.h>
 
@@ -148,5 +150,17 @@ typedef struct {
 #define PRIO_CABAUDIO 45
 #define PRIO_VBUSD 40
 #define PRIO_HOSD 30
+
+/* Latency-harness control (tools/harness): with CODRIVER_FLAT_PRIO=N in the
+ * environment, every service and every pulse runs at the same priority N,
+ * round-robin, and the sporadic budgets are off. That is the "naive" design
+ * the harness compares against. Unset (the normal case) changes nothing. */
+static inline int cd_flat(void)
+{
+    const char *e = getenv("CODRIVER_FLAT_PRIO");
+    return e ? atoi(e) : 0;
+}
+static inline int cd_prio(int prio) { return cd_flat() ? cd_flat() : prio; }
+static inline int cd_policy(int policy) { return cd_flat() ? SCHED_RR : policy; }
 
 #endif
