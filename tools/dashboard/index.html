@@ -22,7 +22,7 @@
   #alert.on { display: block; animation: pulse .6s ease-in-out infinite alternate; }
   @keyframes pulse { from { opacity: 1 } to { opacity: .75 } }
   main { display: grid; gap: 12px; padding: 12px 20px 20px;
-         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+         grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
   .card h2 { margin: 0 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
   .big { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -87,7 +87,7 @@
   </section>
   <section class="card">
     <h2>Alert latency (frame to first audio)</h2>
-    <svg id="hist" viewBox="0 0 320 150" width="100%" role="img" aria-label="Histogram of alert latency"></svg>
+    <svg id="hist" viewBox="0 0 340 150" width="100%" role="img" aria-label="Histogram of alert latency"></svg>
     <div class="row"><span>Alerts measured</span><span id="latn">0</span></div>
     <div class="row"><span>Median / worst</span><span id="latstat">--</span></div>
   </section>
@@ -120,12 +120,12 @@ function drawHist() {
   for (let i = 0; i <= 24; i++) edges.push(10 * Math.pow(10, i / 6));  // 10 us .. 100 ms
   const counts = new Array(edges.length - 1).fill(0);
   for (const v of lat) { const x = Math.max(v, 10); for (let j = 0; j < counts.length; j++) if (x >= edges[j] && x < edges[j + 1]) { counts[j]++; break; } }
-  const peak = Math.max(1, ...counts), w = 300 / counts.length;
+  const peak = Math.max(1, ...counts), w = 290 / counts.length, x0 = 25;
   let s = "";
   counts.forEach((c, j) => { if (!c) return; const h = 110 * c / peak;
-    s += `<rect x="${10 + j * w}" y="${120 - h}" width="${w - 1}" height="${h}" fill="#f85149" rx="1"/>`; });
+    s += `<rect x="${x0 + j * w}" y="${120 - h}" width="${w - 1}" height="${h}" fill="#f85149" rx="1"/>`; });
   [[0, "10 µs"], [6, "100 µs"], [12, "1 ms"], [18, "10 ms"], [24, "100 ms"]].forEach(([j, t]) => {
-    s += `<line x1="${10 + j * w}" y1="10" x2="${10 + j * w}" y2="122" stroke="#2b3440"/><text x="${10 + j * w}" y="140" text-anchor="middle">${t}</text>`; });
+    s += `<line x1="${x0 + j * w}" y1="10" x2="${x0 + j * w}" y2="122" stroke="#2b3440"/><text x="${x0 + j * w}" y="140" text-anchor="middle">${t}</text>`; });
   svg.innerHTML = s;
   const sorted = [...lat].sort((a, b) => a - b);
   $("latn").textContent = lat.length;

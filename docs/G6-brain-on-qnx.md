@@ -82,10 +82,12 @@ streamed into voiced while the money-shot drive played.
 
 **Response time**, from the moment the driver stops talking to the first
 word of the answer: about 0.6 s of end-of-speech detection, 0.3 to 0.4 s of
-speech recognition, 0.6 to 0.7 s of routing, 1.9 to 2.2 s of phrasing and
-0.2 to 0.3 s to the first audio, so **about 3.5 to 4 s**. Phrasing is the
-largest part; the next step is to cut it (speak the first clause while the
-rest is written, or a smaller model for routing).
+speech recognition, 0.6 to 0.7 s of routing, then the answer. Since
+2026-12-05 brain speaks it **clause by clause as the model writes it**
+(the fact check runs per clause, see `speak()`): the first words go to ttsd
+1.3 to 1.8 s after the request instead of after the whole sentence (1.7 to
+2.0 s), and ttsd adds 0.1 to 0.2 s. In all, **about 3.3 s**. The model's
+speed while ttsd works in parallel on the same 4 vCPUs is what limits it.
 
 ## New and changed pieces
 

@@ -958,7 +958,24 @@ struct Brain {
                     [&](const std::string &piece) {
                         /* a clause ends at , . ; : ! ? followed by a space (not 1,060 or 2.5) */
                         std::string t = trim(pending_text);
-                        if (!piece.empty() && piece[0] == ' ' && !t.empty() && strchr(",.;:!?", t.back())) {
+                        bool boundary = !piece.empty() && piece[0] == ' ' && !t.empty() && strchr(",.;:!?", t.back());
+                        /* also before a joining word, once a fact number and 5 words are in:
+                         * "You can drive for 2 hours 30 minutes | before your break is due." */
+                        if (!boundary && !piece.empty() && piece[0] == ' ' && count_words(t) >= 5) {
+                            static const char *const JOIN[] = {"before", "with", "which", "and", "so", "at", "on",
+                                                               "until", "after", "because", "but", "if", nullptr};
+                            std::string w = trim(piece);
+                            for (char &ch : w)
+                                ch = (char)tolower((unsigned char)ch);
+                            bool join = false;
+                            for (int k = 0; JOIN[k]; k++)
+                                join = join || w == JOIN[k];
+                            bool fact_in = false;
+                            for (const std::string &n : numbers_in(t))
+                                fact_in = fact_in || f.numbers.count(n);
+                            boundary = join && fact_in;
+                        }
+                        if (boundary) {
                             if (!flush(false)) {
                                 stopped = true;
                                 return false;

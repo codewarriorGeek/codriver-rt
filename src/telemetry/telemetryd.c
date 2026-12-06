@@ -55,8 +55,8 @@ static void follow(follow_t *f, int first)
     struct stat st;
     if (stat(path, &st) != 0)
         return;
-    if (st.st_size < f->pos || first) /* truncated, or skip history at start */
-        f->pos = first ? st.st_size : 0;
+    if (st.st_size < f->pos || first) /* truncated, or skip history at start (warden's is replayed) */
+        f->pos = (first && strcmp(f->name, "warden")) ? st.st_size : 0;
     if (st.st_size == f->pos)
         return;
     FILE *in = fopen(path, "r");
