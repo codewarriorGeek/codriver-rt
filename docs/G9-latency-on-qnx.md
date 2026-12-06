@@ -1,7 +1,7 @@
 # G9: alert latency under load, with and without the design
 
-Date: 2026-12-05. Result: **with CoDriver RT's priorities, every one of
-about 3,000 hazards per configuration reached the speaker, with a median
+Date: 2026-12-05. Result: **with CoDriver RT's priorities, 2,999 to 3,000 of
+3,000 hazards per configuration reached the speaker, with a median
 of 64 to 198 µs from the vehicle frame to the first alert audio, whether the
 language model was working or every CPU was saturated. With the same
 software at one shared priority (the "naive" design), the median was
@@ -34,9 +34,9 @@ raises one forward collision warning per hazard, about 16 a second.
 
 | Configuration | Alerts | p50 | p90 | p99 | p99.9 | max | within 1 ms |
 |---|---|---|---|---|---|---|---|
-| idle | 2,999 of 2,999 | 104 µs | 246 µs | 427 µs | 1.75 ms | 3.33 ms | 99.6 % |
-| LLM busy | 3,000 of 3,000 | 198 µs | 317 µs | 389 µs | 0.73 ms | 5.57 ms | 99.9 % |
-| LLM + CPU hogs | 3,000 of 3,000 | 64 µs | 86 µs | 188 µs | 0.30 ms | 0.32 ms | 100 % |
+| idle | 2,999 of 3,000 hazards | 104 µs | 246 µs | 427 µs | 1.75 ms | 3.33 ms | 99.6 % |
+| LLM busy | 3,000 of 3,000 hazards | 198 µs | 317 µs | 389 µs | 0.73 ms | 5.57 ms | 99.9 % |
+| LLM + CPU hogs | 3,000 of 3,000 hazards | 64 µs | 86 µs | 188 µs | 0.30 ms | 0.32 ms | 100 % |
 | **naive (one priority)** | **2,970** of 3,000 hazards | **19.0 ms** | **23.0 ms** | **27.9 ms** | **31.0 ms** | **32.0 ms** | **0 %** |
 
 ![Alert latency histograms](evidence/G9-latency/latency.svg)
@@ -46,6 +46,9 @@ Frame to guardian's decision (p50 / p99): idle 10.6 / 130 µs, LLM busy
 
 Reading the numbers:
 
+- **Counting:** the sender switched to danger 3,000 times per run; the
+  idle run raised 2,999 warnings (all played). Every warning raised was
+  played in every configuration.
 - **The design holds under load.** The alert path runs at priorities 40 to
   50 (vbusd, cabaudio, guardian), above everything the assistant does, so
   neither the model nor CPU hogs at application priority delay it.
