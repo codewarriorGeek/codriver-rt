@@ -39,7 +39,7 @@ raises one forward collision warning per hazard, about 16 a second.
 | LLM + CPU hogs | 3,000 of 3,000 hazards | 64 µs | 86 µs | 188 µs | 0.30 ms | 0.32 ms | 100 % |
 | **naive (one priority)** | **2,970** of 3,000 hazards | **19.0 ms** | **23.0 ms** | **27.9 ms** | **31.0 ms** | **32.0 ms** | **0 %** |
 
-![Alert latency histograms](evidence/G9-latency/latency.svg)
+![Alert latency histograms](evidence/G9-latency/latency.png)
 
 Frame to guardian's decision (p50 / p99): idle 10.6 / 130 µs, LLM busy
 7.4 / 41 µs, LLM + hogs 4.4 / 17 µs, naive 8.0 / 12.0 ms.
