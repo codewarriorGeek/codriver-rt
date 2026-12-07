@@ -70,6 +70,12 @@ static void test_wake_by_name(void)
     CHECK(c && !strcmp(c, "How many hours do I have left."));
     c = cmd_of("Man, this traffic. Where can I park, Lumi?");
     CHECK(c && !strcmp(c, "Where can I park?"));
+    /* the comma before a name ending a question is often dropped
+     * (docs/evidence/G6-brain/spanish_requests.txt) */
+    c = cmd_of("¿A qué velocidad voy Lumi?");
+    CHECK(c && !strcmp(c, "A qué velocidad voy?"));
+    c = cmd_of("Where can I park tonight Lumi?");
+    CHECK(c && !strcmp(c, "Where can I park tonight?"));
 
     /* the name in the middle, set off as a call */
     c = cmd_of("Man, this traffic. Lumi, how long until my break?");
@@ -101,6 +107,11 @@ static void test_no_wake(void)
     CHECK(cmd_of("My daughter named her doll Lumi.") == NULL);
     CHECK(cmd_of("Lumi's voice is nice.") == NULL);
     CHECK(cmd_of("Hey there Lumi") == NULL);
+    /* a question about Loomy, with the name as its object */
+    CHECK(cmd_of("Have you met Lumi?") == NULL);
+    CHECK(cmd_of("Did you ask Lumi?") == NULL);
+    CHECK(cmd_of("Who made Lumi?") == NULL);
+    CHECK(cmd_of("¿Conoces a Lumi?") == NULL);
     /* the old wake word is gone */
     CHECK(cmd_of("Hey Co-Driver, how long can I drive?") == NULL);
     CHECK(cmd_of("") == NULL);

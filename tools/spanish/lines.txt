@@ -1,0 +1,6 @@
+Lumi, ¿cuántas horas puedo manejar hoy?
+Lumi, ¿dónde puedo estacionar esta noche?
+Lumi, ¿cuánto combustible me queda?
+¿A qué velocidad voy, Lumi?
+Lumi, ¿cuándo tengo que tomar mi descanso?
+Lumi, ¿hay una parada de camiones cerca?

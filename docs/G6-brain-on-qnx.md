@@ -89,6 +89,27 @@ speech recognition, 0.6 to 0.7 s of routing, then the answer. Since
 2.0 s), and ttsd adds 0.1 to 0.2 s. In all, **about 3.3 s**. The model's
 speed while ttsd works in parallel on the same 4 vCPUs is what limits it.
 
+**Spanish-speaking driver** (`docs/evidence/G6-brain/spanish_requests.txt`).
+Parakeet v3 recognises Spanish, and the router works on the meaning, so a
+driver can ask in Spanish; the answer comes back in English. Six Spanish
+requests (synthetic voice) during the money-shot drive:
+
+| Driver said | voiced heard | Tool | Cab speaker |
+|---|---|---|---|
+| "Lumi, ¿cuántas horas puedo manejar hoy?" | cuántas horas puedo manejar hoy? | hos | "You can drive for 2 hours 30 minutes before your required break is due." |
+| "Lumi, ¿dónde puedo estacionar esta noche?" | dónde puedo estacionar esta noche? | parking | "You can park at Great Lakes, milepost 170, which is about 9 minutes ahead." |
+| "Lumi, ¿cuánto combustible me queda?" | cuánto combustible me queda. | fuel | "You have about 1060 miles of range with 58 percent fuel." |
+| "¿A qué velocidad voy, Lumi?" | A qué velocidad voy? | vehicle | "You are going 62 miles per hour." |
+| "Lumi, ¿cuándo tengo que tomar mi descanso?" | cuando tengo que tomar mi descanso. | hos | (after the collision warning) "Earlier you asked about your driving time. You need to take your break in 2 hours and 29 minutes." |
+| "Lumi, ¿hay una parada de camiones cerca?" | hay una parada de camiones cerca. | parking | "There is a truck parking area 9 miles ahead at milepost 170." |
+
+The first run missed the fourth line: the recogniser dropped the comma
+before the trailing name, and the wake matcher wanted one. It now accepts
+a name ending a question without a comma, unless the word before takes it
+as an object ("Have you met Loomy?"); the earlier 88-clip name test gives
+the same result as before. Spanish answers would need a Spanish voice and
+phrasing prompt: next step.
+
 ## New and changed pieces
 
 - `src/brain/brain.cpp`: the assistant (`--eval FILE` runs the evaluation).

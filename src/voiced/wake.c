@@ -71,6 +71,17 @@ static const char *const SUBJECT_VERBS[] = {
     "knows", "does", "did", "doesnt", "didnt", "and", "or", "will", "would", "wont", "might",
     "keeps", "got", "gets", "seems", "sounds", "never", "always", NULL};
 
+/* Words that, right before a name ending a question, make the name an object
+ * ("Have you met Loomy?", "¿Conoces a Lumi?") rather than a call. English and
+ * Spanish. */
+static const char *const OBJECT_WORDS[] = {
+    "to", "with", "about", "for", "from", "at", "of", "by", "on", "is", "was", "that", "this",
+    "the", "a", "an", "my", "your", "our", "his", "her", "their", "met", "meet", "ask", "asked",
+    "call", "called", "tell", "told", "see", "seen", "saw", "like", "love", "hear", "heard",
+    "named", "trust", "use", "using", "made", "make", "built", "build", "created", "know",
+    "knows", "fix", "fixed", "update", "updated", "de", "con", "para", "por", "sobre", "es", "el", "la",
+    "al", "mi", "tu", "su", NULL};
+
 /* 1 if punctuation sits between the end of token a and position b. */
 static int punct_between(const char *text, size_t a, size_t b)
 {
@@ -109,6 +120,18 @@ static int called_at(const char *text, const tok_t *t, int n, int i)
 
     if (punct_before(text, t, i) && after_ok)
         return i;
+
+    /* "What speed am I going Loomy?": the recogniser often drops the comma
+     * before a name that ends a question. Accept it there, unless the word
+     * before takes the name as its object. Statements ending in the name
+     * ("... named her doll Loomy.") stay a mention. */
+    if (last && i >= 2 && !in_list(t[i - 1].w, OBJECT_WORDS)) {
+        size_t k = t[i].end, len = strlen(text);
+        while (k < len && (text[k] == ' ' || text[k] == '\t'))
+            k++;
+        if (k < len && text[k] == '?')
+            return i;
+    }
     return -1;
 }
 
