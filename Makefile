@@ -7,7 +7,8 @@ HOS := src/hos/hos.c src/hos/hos.h
 DUTYLOG := src/dutylog/dutylog.c src/dutylog/dutylog.h src/dutylog/sha256.c src/dutylog/sha256.h
 VBUS := src/vbus/j1939.c src/vbus/j1939.h
 AUDIO := src/audio/pcm_wire.c src/audio/pcm_wire.h
-VOICED := src/voiced/wake.c src/voiced/wake.h src/voiced/endpoint.c src/voiced/endpoint.h
+VOICED := src/voiced/wake.c src/voiced/wake.h src/voiced/endpoint.c src/voiced/endpoint.h \
+          src/voiced/hpf.c src/voiced/hpf.h
 SAFETY := src/vbus/vstate.c src/vbus/vstate.h src/guardian/hazard.c src/guardian/hazard.h \
           src/cabaudio/arbiter.c src/cabaudio/arbiter.h src/audio/wav.c src/audio/wav.h
 TESTS := $(BUILD)/test_hos $(BUILD)/test_dutylog $(BUILD)/test_j1939 $(BUILD)/test_pcm_wire \
@@ -34,7 +35,7 @@ WHISPER ?= $(HOME)/qnx/whisper/src
 WBUILD ?= $(WHISPER)/build-qnx
 WLIBS := $(WBUILD)/src/libparakeet.a $(WBUILD)/src/libwhisper.a $(WBUILD)/ggml/src/libggml.a \
          $(WBUILD)/ggml/src/libggml-cpu.a $(WBUILD)/ggml/src/libggml-base.a
-VOICED_O := $(BUILD)/wake.o $(BUILD)/endpoint.o $(BUILD)/pcm_wire.o
+VOICED_O := $(BUILD)/wake.o $(BUILD)/endpoint.o $(BUILD)/hpf.o $(BUILD)/pcm_wire.o
 
 $(BUILD)/%.o: src/voiced/%.c | $(BUILD)
 	$(CC) $(CFLAGS) -c -o $@ $<
@@ -128,7 +129,7 @@ $(BUILD)/test_pcm_wire: tests/test_pcm_wire.c $(AUDIO) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 $(BUILD)/test_voiced: tests/test_voiced.c $(VOICED) | $(BUILD)
-	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
 
 $(BUILD)/test_safety: tests/test_safety.c $(SAFETY) $(VBUS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm

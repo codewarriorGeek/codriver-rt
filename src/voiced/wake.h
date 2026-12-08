@@ -37,4 +37,9 @@
  * req_sz of strlen(text) + 1 is always enough. */
 int wake_match(const char *text, char *req, size_t req_sz);
 
+/* Returns 1 if text says the name at all. After a bare "Loomy", a sentence
+ * that mentions the name without calling it ("Loomy is pretty smart") is
+ * talk about Loomy, not the follow-up request. */
+int wake_mentions(const char *text);
+
 #endif

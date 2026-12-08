@@ -7,7 +7,7 @@ Target: QNX 8.0 (SDP 8.0, Build 141) on QEMU x86_64, 4 CPUs, 6 GB RAM, built wit
 
 | Claim | Result | Reproduce | Evidence |
 |---|---|---|---|
-| Host test suite passes | 42 tests, 0 failed checks (7 suites) | `make test` | console output |
+| Host test suite passes | 43 tests, 0 failed checks (7 suites) | `make test` | console output |
 | Small LLM generates on QNX | Qwen3.5 2B at 31 tokens/s, 0.8B at 60 tokens/s, Gemma 4 E2B at 21 tokens/s (4 threads) | see `docs/G0-llm-on-qnx.md` | `docs/G0-llm-on-qnx.md` |
 | Speech recognition on QNX | Parakeet TDT 0.6B v3 q4_k: 6 of 6 test lines exact, about 0.5 s per line | see `docs/G1-asr-on-qnx.md` | `docs/G1-asr-on-qnx.md` |
 | Voice pipeline end to end on QNX | 7 of 7 conversation lines handled as expected, clean and with road noise; ASR 320-450 ms for 2.5-3.5 s of speech | see `docs/G3-voiced-on-qnx.md` | `docs/evidence/G3-voiced/voiced_clean.log`, `voiced_noisy.log` |
@@ -20,6 +20,10 @@ Target: QNX 8.0 (SDP 8.0, Build 141) on QEMU x86_64, 4 CPUs, 6 GB RAM, built wit
 | Model's answers pass the fact check | 22 of 22 answers that needed a number; phrase 1.45 s mean | same run | same file |
 | Spoken question to spoken answer on QNX | 3 of 3 voice questions answered correctly; an answer refused during the collision warning was repeated after it ("Earlier you asked about fuel...") | `tools/qnx/stack_up.sh`, `tools/demo/drive_and_talk.py` (see `docs/G6-brain-on-qnx.md`) | `docs/evidence/G6-brain/voice_loop_*` |
 | Spanish requests | 6 of 6 Spanish requests (synthetic voice) heard and routed to the right tool, answers in English; the first run heard 5 of 6, fixed in the wake matcher | `tools/qnx/stack_up.sh`, `drivesim.py money_shot`, `micbridge.py es1.wav ... es6.wav --gap 7` | `docs/evidence/G6-brain/spanish_requests.txt` |
+| Requests in real truck and bus noise (A-weighted SNR, 26 per stream) | with the 200 Hz high-pass: truck 10 dB(A) 23 of 26 heard, 5 dB(A) 17, 0 dB(A) 10, -5 dB(A) 0; bus 0 dB(A) 1; without it truck 5 dB(A) 1, 0 dB(A) 0 | `make_noise_streams.py --aweight`, `run_noise_test.sh`, `score_noise.py` (see `docs/G11-cab-noise.md`) | `docs/evidence/G11-noise/aweighted_*.txt` |
+| Requests in noise, broadband SNR | truck 10 to 0 dB and bus 10 to 5 dB: 26 of 26 heard; bus 0 dB: 23 of 26 | same, without `--aweight` | `docs/evidence/G11-noise/broadband_no_filter.txt` |
+| Heard requests go to the right tool, in noise | 195 of 195 across 18 noise streams | same runs | same files |
+| False wakes in noise | noise alone: 0 of 108 slots woke Loomy; mentions and sound-alikes: 1 of 432 (the follow-up case, fixed since) | same runs | same files |
 | Response time, end of speech to first word of the answer | about 3.5 to 4 s (single runs) | same | `docs/evidence/G6-brain/voice_loop_money_shot_qnx.log` |
 | Crashed safety monitor recovers fast | guardian killed with SIGSEGV mid-drive: restarted after 1 ms, ready 48 ms after the crash; the collision warning 15 s later fired normally (137 µs) | `tools/qnx/stack_up.sh`, then `slay -s SIGSEGV guardian` during `drivesim.py money_shot` | `docs/evidence/G7-warden/fault_money_shot_qnx.log` |
 | Crashed assistant recovers | brain killed mid-answer: back in 12.9 s (model reload), "Assistant restarted" spoken; safety path unaffected | same run | same file |

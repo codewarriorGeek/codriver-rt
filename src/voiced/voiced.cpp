@@ -49,6 +49,7 @@ extern "C" {
 #include "../audio/pcm_wire.h"
 #include "endpoint.h"
 #include "wake.h"
+#include "hpf.h"
 }
 #include "../ipc/codriver_ipc.h"
 
@@ -165,6 +166,7 @@ struct Voiced {
     std::vector<float> hist;   /* recent frames, for the preroll */
     std::vector<float> utt;    /* the open utterance */
     long hist_first = 0;       /* frame number of hist[0] */
+    bool debug_text = false;   /* -d: put the heard text in ignored events */
     double armed_until = -1;   /* follow-up window after a bare wake word */
     double t0 = 0;             /* stream start, for event times */
 
@@ -212,11 +214,14 @@ struct Voiced {
                 return;
             }
             emit_cmd(t, req, speech_ms, asr_ms, "wake");
-        } else if (armed_until > 0 && now_ms() <= armed_until && !text.empty()) {
+        } else if (armed_until > 0 && now_ms() <= armed_until && !text.empty() &&
+                   !wake_mentions(text.c_str())) {
             emit_cmd(t, text, speech_ms, asr_ms, "follow");
         } else {
             n_ignored++;
-            out.emit(fmt("{\"ev\":\"ignored\",\"t\":%.2f,\"speech_ms\":%.0f}", t, speech_ms));
+            /* what was heard stays private unless -d (tests only) */
+            out.emit(fmt("{\"ev\":\"ignored\",\"t\":%.2f,\"speech_ms\":%.0f", t, speech_ms) +
+                     (debug_text ? ",\"text\":" + json_str(text.c_str()) : std::string()) + "}");
         }
     }
 
@@ -283,14 +288,15 @@ struct Voiced {
 static void usage(const char *a0)
 {
     fprintf(stderr, "usage: %s -m parakeet.bin -v silero.bin [-p PORT] [-t THREADS] "
-                    "[-o HOST:PORT] [-b] [-w FOLLOW_MS] [--once] [--no-sporadic]\n", a0);
+                    "[-o HOST:PORT] [-b] [-w FOLLOW_MS] [-H HIGHPASS_HZ] [-d] [--once] [--no-sporadic]\n", a0);
 }
 
 int main(int argc, char **argv)
 {
     const char *asr_path = nullptr, *vad_path = nullptr, *out_to = nullptr;
     int port = 47300, threads = 4, follow = 8000;
-    bool once = false, sporadic = true, to_brain = false;
+    float highpass = 0.0f; /* -H: cut cab rumble below this (Hz); 0 = off */
+    bool once = false, sporadic = true, to_brain = false, debug_text = false;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&]() -> const char * { return i + 1 < argc ? argv[++i] : nullptr; };
@@ -301,6 +307,8 @@ int main(int argc, char **argv)
         else if (a == "-o") out_to = next();
         else if (a == "-b") to_brain = true;
         else if (a == "-w") follow = atoi(next());
+        else if (a == "-H") highpass = (float)atof(next());
+        else if (a == "-d") debug_text = true;
         else if (a == "--once") once = true;
         else if (a == "--no-sporadic") sporadic = false;
         else { usage(argv[0]); return 2; }
@@ -320,6 +328,7 @@ int main(int argc, char **argv)
     v.out.to_brain = to_brain;
     v.threads = threads;
     v.follow_ms = follow;
+    v.debug_text = debug_text;
 
     double t = now_ms();
     v.asr = parakeet_init_from_file_with_params(asr_path, parakeet_context_default_params());
@@ -365,6 +374,10 @@ int main(int argc, char **argv)
     unsigned long gaps = 0;
     std::vector<float> frame;
     frame.reserve(FRAME);
+    hpf_t hpf;
+    hpf_init(&hpf, highpass, RATE);
+    if (highpass > 0)
+        fprintf(stderr, "voiced: high-pass filter at %.0f Hz\n", highpass);
 
     for (;;) {
         uint8_t buf[PCM_MAX_PKT];
@@ -390,6 +403,7 @@ int main(int argc, char **argv)
             next_seq = p.seq + 1;
             gaps = 0;
             frame.clear();
+            hpf_reset(&hpf);
             v.reset_stream();
             fprintf(stderr, "voiced: mic stream started\n");
         } else if (p.type == PCM_DATA && in_stream) {
@@ -398,7 +412,7 @@ int main(int argc, char **argv)
             next_seq = p.seq + 1;
             for (int i = 0; i + 1 < p.n_bytes; i += 2) {
                 int16_t s = (int16_t)(p.data[i] | (p.data[i + 1] << 8));
-                frame.push_back(s / 32768.0f);
+                frame.push_back(hpf_run(&hpf, s / 32768.0f));
                 if ((int)frame.size() == FRAME) {
                     v.push_frame(frame.data());
                     frame.clear();

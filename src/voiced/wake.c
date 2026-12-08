@@ -58,7 +58,13 @@ static int in_list(const char *w, const char *const *list)
 }
 
 /* How Parakeet spells "Loomy" (measured on QNX, see wake.h). */
-static const char *const NAMES[] = {"loomy", "lumi", "loumi", "loomie", "lumie", "loomi", NULL};
+static const char *const NAMES[] = {"loomy", "lumi", "loumi", "loomie", "lumie", "loomi",
+                                     "looney", "loony", "luna", NULL};
+
+/* Spellings heard only in cab noise (docs/G11-cab-noise.md). They are also
+ * ordinary words ("Looney Tunes"), so they count only when set off by
+ * punctuation right after: "Looney, where ...", "..., Luna?". */
+static const char *const NOISY_NAMES[] = {"looney", "loony", "luna", NULL};
 
 /* Words that may come straight before a called name. */
 static const char *const CALLERS[] = {"hey", "hi", "ok", "okay", "so", "well", "oh", "now",
@@ -108,6 +114,8 @@ static int called_at(const char *text, const tok_t *t, int n, int i)
     if (!in_list(t[i].w, NAMES))
         return -1;
     int last = (i == n - 1);
+    if (in_list(t[i].w, NOISY_NAMES) && !punct_after(text, t, n, i))
+        return -1;
     int after_ok = last || punct_after(text, t, n, i) || !in_list(t[i + 1].w, SUBJECT_VERBS);
 
     /* "Hey Loomy", "Hey, Loomy", "okay so Loomy": caller words that start a
@@ -193,5 +201,15 @@ int wake_match(const char *text, char *req, size_t req_sz)
         }
         return 1;
     }
+    return 0;
+}
+
+int wake_mentions(const char *text)
+{
+    tok_t t[MAX_TOK];
+    int n = tokenize(text, t);
+    for (int i = 0; i < n; i++)
+        if (in_list(t[i].w, NAMES))
+            return 1;
     return 0;
 }

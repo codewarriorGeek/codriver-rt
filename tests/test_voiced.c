@@ -1,10 +1,12 @@
 /* Host tests for the voiced logic that does not need the models: the wake
  * word on the transcript, and utterance endpointing from VAD probabilities. */
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 
 #include "../src/voiced/endpoint.h"
 #include "../src/voiced/wake.h"
+#include "../src/voiced/hpf.h"
 
 static int failures;
 
@@ -76,6 +78,13 @@ static void test_wake_by_name(void)
     CHECK(c && !strcmp(c, "A qué velocidad voy?"));
     c = cmd_of("Where can I park tonight Lumi?");
     CHECK(c && !strcmp(c, "Where can I park tonight?"));
+    /* spellings heard in cab noise, set off by punctuation */
+    c = cmd_of("Where can I park tonight, Luna?");
+    CHECK(c && !strcmp(c, "Where can I park tonight?"));
+    c = cmd_of("Looney, how long until my break?");
+    CHECK(c && !strcmp(c, "how long until my break?"));
+    c = cmd_of("Looney.");
+    CHECK(c && *c == '\0');
 
     /* the name in the middle, set off as a call */
     c = cmd_of("Man, this traffic. Lumi, how long until my break?");
@@ -112,10 +121,48 @@ static void test_no_wake(void)
     CHECK(cmd_of("Did you ask Lumi?") == NULL);
     CHECK(cmd_of("Who made Lumi?") == NULL);
     CHECK(cmd_of("¿Conoces a Lumi?") == NULL);
+    CHECK(cmd_of("Looney Tunes is on.") == NULL);
+    CHECK(cmd_of("That guy is looney.") == NULL);
+    CHECK(cmd_of("Luna is pretty smart.") == NULL);
+    /* a mention is not a follow-up request after a bare "Loomy" (voiced) */
+    CHECK(wake_mentions("Loumi is pretty smart for a truck.") == 1);
+    CHECK(wake_mentions("where can I park tonight?") == 0);
+    CHECK(wake_mentions("This cab is really roomy.") == 0);
     /* the old wake word is gone */
     CHECK(cmd_of("Hey Co-Driver, how long can I drive?") == NULL);
     CHECK(cmd_of("") == NULL);
     CHECK(cmd_of("...!?") == NULL);
+}
+
+/* Gain of the high-pass filter for a sine at f Hz, in dB (steady state). */
+static double hpf_gain_db(float cutoff, double f)
+{
+    hpf_t h;
+    hpf_init(&h, cutoff, 16000.0f);
+    double in = 0, out = 0;
+    for (int i = 0; i < 32000; i++) {
+        float x = (float)sin(2 * 3.14159265358979323846 * f * i / 16000.0);
+        float y = hpf_run(&h, x);
+        if (i >= 16000) {
+            in += (double)x * x;
+            out += (double)y * y;
+        }
+    }
+    return 10 * log10(out / in);
+}
+
+static void test_hpf(void)
+{
+    /* rumble is cut, the voice band passes */
+    CHECK(hpf_gain_db(200, 50) < -40);
+    CHECK(hpf_gain_db(200, 100) < -20);
+    CHECK(fabs(hpf_gain_db(200, 200) + 3.0) < 0.5);   /* -3 dB at the cutoff */
+    CHECK(fabs(hpf_gain_db(200, 1000)) < 0.1);
+    CHECK(fabs(hpf_gain_db(200, 4000)) < 0.1);
+    /* off: unchanged */
+    hpf_t h;
+    hpf_init(&h, 0, 16000.0f);
+    CHECK(hpf_run(&h, 0.25f) == 0.25f);
 }
 
 /* Pushes n frames of probability p; returns the last non-NONE event. */
@@ -198,6 +245,7 @@ int main(void)
         {"wake word variants", test_wake},
         {"wake by name alone, anywhere", test_wake_by_name},
         {"no false wake", test_no_wake},
+        {"high-pass filter for cab rumble", test_hpf},
         {"endpoint start/end/preroll/tail", test_endpoint_basic},
         {"endpoint pause and hysteresis", test_endpoint_pause_and_hysteresis},
         {"endpoint drop, max length, flush", test_endpoint_drop_max_flush},

@@ -1,3 +1,4 @@
 build/
 build-qnx/
 __pycache__/
+build-asan/

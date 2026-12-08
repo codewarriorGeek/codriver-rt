@@ -1,0 +1,41 @@
+{
+ "name": "cruise",
+ "about": "Steady highway cruise for long tests (cab-noise test): 100 km/h, lead vehicle 90 m ahead at the same speed, no hazards.",
+ "start_utc": "2026-12-01T15:00:00Z",
+ "duration": 3600,
+ "history": [
+  {
+   "ago_h": 6.0,
+   "duty": "on_duty"
+  },
+  {
+   "ago_h": 5.5,
+   "duty": "driving"
+  }
+ ],
+ "keyframes": [
+  {
+   "t": 0,
+   "speed_kmh": 100,
+   "brake_pct": 0,
+   "lead_kmh": 100,
+   "lead_m": 90
+  },
+  {
+   "t": 3600,
+   "speed_kmh": 100,
+   "brake_pct": 0,
+   "lead_kmh": 100,
+   "lead_m": 90
+  }
+ ],
+ "events": [],
+ "vehicle": {
+  "odometer_km": 412873.2,
+  "fuel_pct": 58.0,
+  "fuel_pct_per_km": 0.035,
+  "econ_kmpl": 2.6,
+  "route": "I-80 W, Ohio Turnpike",
+  "milepost": 180.0
+ }
+}

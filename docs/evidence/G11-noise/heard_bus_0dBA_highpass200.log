@@ -1,0 +1,48 @@
+voiced: mic stream started
+{"ev":"ignored","t":5.98,"speech_ms":2848,"text":"Luminous sign is rope."}
+{"ev":"ignored","t":12.26,"speech_ms":1568,"text":"K Luke over here."}
+{"ev":"ignored","t":32.00,"speech_ms":13280,"text":"Well, it's a good idea."}
+{"ev":"ignored","t":37.63,"speech_ms":2944,"text":"cuando tengo que tomar mi descanso."}
+{"ev":"ignored","t":41.44,"speech_ms":2592,"text":""}
+{"ev":"ignored","t":43.58,"speech_ms":896,"text":"Okay."}
+{"ev":"ignored","t":53.09,"speech_ms":1216,"text":"Where can I park tonight?"}
+{"ev":"ignored","t":62.24,"speech_ms":2528,"text":"Over here."}
+{"ev":"command","t":70.37,"via":"wake","speech_ms":3936,"asr_ms":630,"text":"cuánto combustible me queda."}
+{"ev":"ignored","t":76.32,"speech_ms":1440,"text":"Tell Rumi Hello."}
+{"ev":"ignored","t":84.29,"speech_ms":1120,"text":"Look at me."}
+{"ev":"ignored","t":92.96,"speech_ms":2304,"text":"Lou, where can I come tonight?"}
+{"ev":"ignored","t":102.85,"speech_ms":1760,"text":"How long until my break?"}
+{"ev":"ignored","t":104.83,"speech_ms":768,"text":"No land."}
+{"ev":"ignored","t":110.69,"speech_ms":4032,"text":"Where can I park tonight in these?"}
+{"ev":"ignored","t":133.54,"speech_ms":2336,"text":"What is my fuel range?"}
+{"ev":"ignored","t":144.19,"speech_ms":5376,"text":"The luminous sign is broken."}
+{"ev":"ignored","t":156.54,"speech_ms":1824,"text":"It's a gloomy day out here."}
+{"ev":"ignored","t":172.19,"speech_ms":1120,"text":"See that voice is."}
+{"ev":"ignored","t":182.75,"speech_ms":5280,"text":""}
+{"ev":"ignored","t":189.86,"speech_ms":3232,"text":"hay una parada de camión cerca"}
+{"ev":"ignored","t":231.04,"speech_ms":2528,"text":"Looney, how long until my brain?"}
+{"ev":"ignored","t":235.90,"speech_ms":1248,"text":"Hey, look at me."}
+{"ev":"ignored","t":252.80,"speech_ms":1824,"text":"Bloomy washes my fuel range."}
+{"ev":"ignored","t":259.62,"speech_ms":960,"text":"I'll show you."}
+{"ev":"ignored","t":272.26,"speech_ms":4896,"text":"estacionar esta noche."}
+{"ev":"ignored","t":276.86,"speech_ms":2176,"text":"Lou, me first."}
+{"ev":"ignored","t":286.98,"speech_ms":3904,"text":"daughter named her doll."}
+{"ev":"ignored","t":300.93,"speech_ms":1408,"text":"Where can I park tonight?"}
+{"ev":"ignored","t":326.08,"speech_ms":1088,"text":"That's it, man."}
+{"ev":"ignored","t":329.63,"speech_ms":832,"text":"I just"}
+{"ev":"ignored","t":337.57,"speech_ms":1568,"text":"Somebody's"}
+{"ev":"ignored","t":341.54,"speech_ms":2912,"text":""}
+{"ev":"ignored","t":351.10,"speech_ms":2592,"text":"Luna, how long until my break?"}
+{"ev":"ignored","t":360.67,"speech_ms":5728,"text":"I asked Lumi earlier about parking."}
+{"ev":"ignored","t":374.11,"speech_ms":3360,"text":"This cab is really roomy."}
+{"ev":"ignored","t":381.76,"speech_ms":2624,"text":"Daughter named her dolly, she used it."}
+{"ev":"ignored","t":388.06,"speech_ms":928,"text":""}
+{"ev":"ignored","t":397.06,"speech_ms":2016,"text":"Money is pretty smart for a truck."}
+{"ev":"ignored","t":404.83,"speech_ms":1824,"text":"Bloomy, what is my fuel ring?"}
+{"ev":"ignored","t":415.55,"speech_ms":8608,"text":"Man, this trap room. How long until my book?"}
+{"ev":"ignored","t":418.24,"speech_ms":1088,"text":"She's fashioning."}
+{"ev":"ignored","t":420.03,"speech_ms":1312,"text":"Look at me."}
+{"ev":"ignored","t":429.76,"speech_ms":3008,"text":"This cab is really good."}
+{"ev":"ignored","t":437.47,"speech_ms":2336,"text":"What is my fuel range?"}
+{"ev":"ignored","t":447.87,"speech_ms":3936,"text":"about parking."}
+{"ev":"stream_end","audio_s":452.00,"commands":11,"wakes":11,"ignored":89,"dropped":3}

@@ -1,0 +1,507 @@
+{
+ "noise": "truck",
+ "snr_db": 0.0,
+ "unit": "dBA",
+ "slot_s": 8.0,
+ "peak_scale": 0.9344,
+ "slots": [
+  {
+   "file": "c11Trevor_clean.wav",
+   "said": "The luminous sign is broken.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 1.0
+  },
+  {
+   "file": "c04Trevor_clean.wav",
+   "said": "Hey Louie, over here.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 9.0
+  },
+  {
+   "file": "w1Hugh_clean.wav",
+   "said": "Where can I park tonight, Loomy?",
+   "voice": "Hugh",
+   "lang": "en",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 17.0
+  },
+  {
+   "file": "c02Trevor_clean.wav",
+   "said": "Loomy is pretty smart for a truck.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 25.0
+  },
+  {
+   "file": "es5.wav",
+   "said": "Lumi, \u00bfcu\u00e1ndo tengo que tomar mi descanso?",
+   "voice": "em_alex",
+   "lang": "es",
+   "wake": true,
+   "tool": "hos",
+   "t_slot": 33.0
+  },
+  {
+   "file": "c09Trevor_clean.wav",
+   "said": "Look at me.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 41.0
+  },
+  {
+   "file": "w0Trevor_clean.wav",
+   "said": "Loomy, where can I park tonight?",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 49.0
+  },
+  {
+   "file": "c04Hadley_clean.wav",
+   "said": "Hey Louie, over here.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 57.0
+  },
+  {
+   "file": "es3.wav",
+   "said": "Lumi, \u00bfcu\u00e1nto combustible me queda?",
+   "voice": "em_alex",
+   "lang": "es",
+   "wake": true,
+   "tool": "fuel",
+   "t_slot": 65.0
+  },
+  {
+   "file": "c01Trevor_clean.wav",
+   "said": "Tell Loomy hello.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 73.0
+  },
+  {
+   "file": "c10Hadley_clean.wav",
+   "said": "Hey, look at me.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 81.0
+  },
+  {
+   "file": "w0Hugh_clean.wav",
+   "said": "Loomy, where can I park tonight?",
+   "voice": "Hugh",
+   "lang": "en",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 89.0
+  },
+  {
+   "file": "w3Alfie_clean.wav",
+   "said": "Man, this traffic. Loomy, how long until my break?",
+   "voice": "Alfie",
+   "lang": "en",
+   "wake": true,
+   "tool": "hos",
+   "t_slot": 97.0
+  },
+  {
+   "file": "w1Hadley_clean.wav",
+   "said": "Where can I park tonight, Loomy?",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 105.0
+  },
+  {
+   "file": null,
+   "said": "",
+   "lang": null,
+   "wake": false,
+   "tool": null,
+   "t_slot": 113.0
+  },
+  {
+   "file": "c01Hadley_clean.wav",
+   "said": "Tell Loomy hello.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 121.0
+  },
+  {
+   "file": "w4Hadley_clean.wav",
+   "said": "Loomy what is my fuel range?",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": true,
+   "tool": "fuel",
+   "t_slot": 129.0
+  },
+  {
+   "file": "c11Hadley_clean.wav",
+   "said": "The luminous sign is broken.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 137.0
+  },
+  {
+   "file": null,
+   "said": "",
+   "lang": null,
+   "wake": false,
+   "tool": null,
+   "t_slot": 145.0
+  },
+  {
+   "file": "c06Hadley_clean.wav",
+   "said": "It's a gloomy day out here.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 153.0
+  },
+  {
+   "file": "w2Hadley_clean.wav",
+   "said": "Loomy.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": true,
+   "tool": null,
+   "t_slot": 161.0
+  },
+  {
+   "file": "es4.wav",
+   "said": "\u00bfA qu\u00e9 velocidad voy, Lumi?",
+   "voice": "em_alex",
+   "lang": "es",
+   "wake": true,
+   "tool": "vehicle",
+   "t_slot": 169.0
+  },
+  {
+   "file": "es1.wav",
+   "said": "Lumi, \u00bfcu\u00e1ntas horas puedo manejar hoy?",
+   "voice": "em_alex",
+   "lang": "es",
+   "wake": true,
+   "tool": "hos",
+   "t_slot": 177.0
+  },
+  {
+   "file": "es6.wav",
+   "said": "Lumi, \u00bfhay una parada de camiones cerca?",
+   "voice": "em_alex",
+   "lang": "es",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 185.0
+  },
+  {
+   "file": "w2Hugh_clean.wav",
+   "said": "Loomy.",
+   "voice": "Hugh",
+   "lang": "en",
+   "wake": true,
+   "tool": null,
+   "t_slot": 193.0
+  },
+  {
+   "file": "c07Hadley_clean.wav",
+   "said": "That guy is looney.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 201.0
+  },
+  {
+   "file": "c08Trevor_clean.wav",
+   "said": "Lou, me first.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 209.0
+  },
+  {
+   "file": "w1Trevor_clean.wav",
+   "said": "Where can I park tonight, Loomy?",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 217.0
+  },
+  {
+   "file": "w3Hadley_clean.wav",
+   "said": "Man, this traffic. Loomy, how long until my break?",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": true,
+   "tool": "hos",
+   "t_slot": 225.0
+  },
+  {
+   "file": "c10Trevor_clean.wav",
+   "said": "Hey, look at me.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 233.0
+  },
+  {
+   "file": null,
+   "said": "",
+   "lang": null,
+   "wake": false,
+   "tool": null,
+   "t_slot": 241.0
+  },
+  {
+   "file": "w4Hugh_clean.wav",
+   "said": "Loomy what is my fuel range?",
+   "voice": "Hugh",
+   "lang": "en",
+   "wake": true,
+   "tool": "fuel",
+   "t_slot": 249.0
+  },
+  {
+   "file": "w2Alfie_clean.wav",
+   "said": "Loomy.",
+   "voice": "Alfie",
+   "lang": "en",
+   "wake": true,
+   "tool": null,
+   "t_slot": 257.0
+  },
+  {
+   "file": "es2.wav",
+   "said": "Lumi, \u00bfd\u00f3nde puedo estacionar esta noche?",
+   "voice": "em_alex",
+   "lang": "es",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 265.0
+  },
+  {
+   "file": "c08Hadley_clean.wav",
+   "said": "Lou, me first.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 273.0
+  },
+  {
+   "file": "c03Hadley_clean.wav",
+   "said": "My daughter named her doll Loomy.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 281.0
+  },
+  {
+   "file": null,
+   "said": "",
+   "lang": null,
+   "wake": false,
+   "tool": null,
+   "t_slot": 289.0
+  },
+  {
+   "file": "w0Hadley_clean.wav",
+   "said": "Loomy, where can I park tonight?",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 297.0
+  },
+  {
+   "file": null,
+   "said": "",
+   "lang": null,
+   "wake": false,
+   "tool": null,
+   "t_slot": 305.0
+  },
+  {
+   "file": "c06Trevor_clean.wav",
+   "said": "It's a gloomy day out here.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 313.0
+  },
+  {
+   "file": "c07Trevor_clean.wav",
+   "said": "That guy is looney.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 321.0
+  },
+  {
+   "file": "w0Alfie_clean.wav",
+   "said": "Loomy, where can I park tonight?",
+   "voice": "Alfie",
+   "lang": "en",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 329.0
+  },
+  {
+   "file": "w2Trevor_clean.wav",
+   "said": "Loomy.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": true,
+   "tool": null,
+   "t_slot": 337.0
+  },
+  {
+   "file": "w3Hugh_clean.wav",
+   "said": "Man, this traffic. Loomy, how long until my break?",
+   "voice": "Hugh",
+   "lang": "en",
+   "wake": true,
+   "tool": "hos",
+   "t_slot": 345.0
+  },
+  {
+   "file": "c00Hadley_clean.wav",
+   "said": "I asked Loomy earlier about parking.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 353.0
+  },
+  {
+   "file": null,
+   "said": "",
+   "lang": null,
+   "wake": false,
+   "tool": null,
+   "t_slot": 361.0
+  },
+  {
+   "file": "c05Hadley_clean.wav",
+   "said": "This cab is really roomy.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 369.0
+  },
+  {
+   "file": "c03Trevor_clean.wav",
+   "said": "My daughter named her doll Loomy.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 377.0
+  },
+  {
+   "file": "w1Alfie_clean.wav",
+   "said": "Where can I park tonight, Loomy?",
+   "voice": "Alfie",
+   "lang": "en",
+   "wake": true,
+   "tool": "parking",
+   "t_slot": 385.0
+  },
+  {
+   "file": "c02Hadley_clean.wav",
+   "said": "Loomy is pretty smart for a truck.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 393.0
+  },
+  {
+   "file": "w4Trevor_clean.wav",
+   "said": "Loomy what is my fuel range?",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": true,
+   "tool": "fuel",
+   "t_slot": 401.0
+  },
+  {
+   "file": "w3Trevor_clean.wav",
+   "said": "Man, this traffic. Loomy, how long until my break?",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": true,
+   "tool": "hos",
+   "t_slot": 409.0
+  },
+  {
+   "file": "c09Hadley_clean.wav",
+   "said": "Look at me.",
+   "voice": "Hadley",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 417.0
+  },
+  {
+   "file": "c05Trevor_clean.wav",
+   "said": "This cab is really roomy.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 425.0
+  },
+  {
+   "file": "w4Alfie_clean.wav",
+   "said": "Loomy what is my fuel range?",
+   "voice": "Alfie",
+   "lang": "en",
+   "wake": true,
+   "tool": "fuel",
+   "t_slot": 433.0
+  },
+  {
+   "file": "c00Trevor_clean.wav",
+   "said": "I asked Loomy earlier about parking.",
+   "voice": "Trevor",
+   "lang": "en",
+   "wake": false,
+   "tool": null,
+   "t_slot": 441.0
+  }
+ ]
+}

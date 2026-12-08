@@ -1,0 +1,56 @@
+voiced: mic stream started
+{"ev":"ignored","t":4.70,"speech_ms":1856,"text":"The luminous sign is broken."}
+{"ev":"ignored","t":12.35,"speech_ms":1664,"text":"Hey Louie, over here."}
+{"ev":"ignored","t":20.90,"speech_ms":2208,"text":"Where can I park tonight, Luna?"}
+{"ev":"ignored","t":28.99,"speech_ms":2304,"text":"Lumi is pretty smart for a truck."}
+{"ev":"command","t":37.28,"via":"wake","speech_ms":3008,"asr_ms":578,"text":"cuando tengo que tomar mi descanso."}
+{"ev":"ignored","t":43.62,"speech_ms":928,"text":"Look at me."}
+{"ev":"ignored","t":51.49,"speech_ms":800,"text":"Blue me."}
+{"ev":"ignored","t":53.06,"speech_ms":1280,"text":"Where can I park tonight?"}
+{"ev":"ignored","t":60.70,"speech_ms":1952,"text":"Hey Louie, over here."}
+{"ev":"command","t":68.80,"via":"wake","speech_ms":2528,"asr_ms":655,"text":"cuánto combustible me queda."}
+{"ev":"ignored","t":76.10,"speech_ms":1344,"text":"Tell Looney hello."}
+{"ev":"ignored","t":84.26,"speech_ms":1504,"text":"Hey, look at me."}
+{"ev":"command","t":93.12,"via":"wake","speech_ms":2432,"asr_ms":644,"text":"where can I park tonight?"}
+{"ev":"command","t":102.66,"via":"wake","speech_ms":3904,"asr_ms":502,"text":"how long until my break?"}
+{"ev":"ignored","t":108.96,"speech_ms":2304,"text":"Where can I park tonight, Looney?"}
+{"ev":"ignored","t":114.08,"speech_ms":832,"text":""}
+{"ev":"ignored","t":124.10,"speech_ms":1280,"text":"Tell Lumi hello."}
+{"ev":"command","t":132.93,"via":"wake","speech_ms":2112,"asr_ms":323,"text":"what is my fuel range?"}
+{"ev":"ignored","t":141.28,"speech_ms":2592,"text":"The luminous sign is broken."}
+{"ev":"ignored","t":142.94,"speech_ms":800,"text":"Okay."}
+{"ev":"ignored","t":156.38,"speech_ms":1664,"text":"It's a gloomy day out here."}
+{"ev":"ignored","t":163.49,"speech_ms":768,"text":"Looney."}
+{"ev":"ignored","t":172.51,"speech_ms":2112,"text":"¿A qué velocidad voy, Lu?"}
+{"ev":"command","t":181.02,"via":"wake","speech_ms":2784,"asr_ms":578,"text":"cuántas horas puedo manejar?"}
+{"ev":"ignored","t":188.93,"speech_ms":2496,"text":"En Lumi hay una parada de camiones cerca."}
+{"ev":"ignored","t":195.46,"speech_ms":800,"text":"Baby."}
+{"ev":"ignored","t":204.06,"speech_ms":960,"text":"That guy is moving."}
+{"ev":"ignored","t":212.99,"speech_ms":1248,"text":"Me first."}
+{"ev":"ignored","t":220.22,"speech_ms":1440,"text":"Where can I park tonight?"}
+{"ev":"ignored","t":228.29,"speech_ms":1600,"text":"Man, this traffic."}
+{"ev":"ignored","t":230.94,"speech_ms":2432,"text":"Gloomy, how long until my brain?"}
+{"ev":"ignored","t":235.97,"speech_ms":1280,"text":"Hey, look at me."}
+{"ev":"command","t":252.64,"via":"wake","speech_ms":1792,"asr_ms":709,"text":"washes my fuel range."}
+{"ev":"ignored","t":259.46,"speech_ms":800,"text":"Blue B."}
+{"ev":"command","t":269.34,"via":"wake","speech_ms":2976,"asr_ms":843,"text":"dónde puedo estacionar esta noche?"}
+{"ev":"ignored","t":276.67,"speech_ms":1920,"text":"Lou, me first."}
+{"ev":"ignored","t":284.64,"speech_ms":1920,"text":"My daughter named her doll Louie."}
+{"ev":"command","t":300.99,"via":"wake","speech_ms":2112,"asr_ms":505,"text":"where can I park tonight?"}
+{"ev":"ignored","t":316.32,"speech_ms":992,"text":"Gloomy day out here."}
+{"ev":"ignored","t":324.19,"speech_ms":1408,"text":"That guy is Looney."}
+{"ev":"ignored","t":332.77,"speech_ms":2080,"text":"Louby, where can I park tonight?"}
+{"ev":"ignored","t":339.46,"speech_ms":768,"text":"Loubi."}
+{"ev":"ignored","t":350.69,"speech_ms":2144,"text":"Loubi, how long until my break?"}
+{"ev":"ignored","t":357.18,"speech_ms":2272,"text":"I asked Indy earlier about parking."}
+{"ev":"ignored","t":372.29,"speech_ms":1600,"text":"This cab is really roomy."}
+{"ev":"ignored","t":380.80,"speech_ms":1952,"text":"My daughter named her doll Luther."}
+{"ev":"ignored","t":388.26,"speech_ms":1536,"text":"Where can I park tonight?"}
+{"ev":"ignored","t":397.09,"speech_ms":2400,"text":"Loomy is pretty smart for a truck."}
+{"ev":"command","t":404.64,"via":"wake","speech_ms":1760,"asr_ms":446,"text":"what is my fuel range?"}
+{"ev":"ignored","t":415.23,"speech_ms":2400,"text":"Luke, how long until my break?"}
+{"ev":"ignored","t":419.74,"speech_ms":1056,"text":"Look at me."}
+{"ev":"ignored","t":428.48,"speech_ms":1760,"text":"This cab is really rude."}
+{"ev":"ignored","t":437.25,"speech_ms":2528,"text":"Louvi, what is my fuel range?"}
+{"ev":"ignored","t":444.93,"speech_ms":1920,"text":"I asked Lumi earlier about parking."}
+{"ev":"stream_end","audio_s":452.00,"commands":10,"wakes":10,"ignored":44,"dropped":2}

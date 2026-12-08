@@ -1,0 +1,15 @@
+{"tag": "truck_10dBA", "noise": "truck", "snr_db": 10.0, "unit": "dBA", "mention_total": 24, "en_wake_total": 20, "en_woke": 19, "en_right_tool": 15, "en_tool_total": 16, "es_wake_total": 6, "es_tool_total": 6, "es_woke": 5, "es_right_tool": 5, "noise_only_total": 6, "en_wer_pct": 2.7, "es_wer_pct": 0.0}
+{"tag": "truck_5dBA", "noise": "truck", "snr_db": 5.0, "unit": "dBA", "mention_total": 24, "en_wake_total": 20, "en_tool_total": 16, "es_wake_total": 6, "es_tool_total": 6, "noise_only_total": 6, "en_woke": 1, "en_right_tool": 1, "en_wer_pct": 0.0}
+{"tag": "truck_0dBA", "noise": "truck", "snr_db": 0.0, "unit": "dBA", "mention_total": 24, "en_wake_total": 20, "en_tool_total": 16, "es_wake_total": 6, "es_tool_total": 6, "noise_only_total": 6}
+{"tag": "truck_-5dBA", "noise": "truck", "snr_db": -5.0, "unit": "dBA", "mention_total": 24, "en_wake_total": 20, "en_tool_total": 16, "es_wake_total": 6, "es_tool_total": 6, "noise_only_total": 6}
+{"tag": "bus_0dBA", "noise": "bus", "snr_db": 0.0, "unit": "dBA", "mention_total": 24, "en_wake_total": 20, "en_tool_total": 16, "es_wake_total": 6, "es_tool_total": 6, "noise_only_total": 6, "en_woke": 1, "en_right_tool": 1, "en_wer_pct": 40.0}
+{"tag": "bus_-5dBA", "noise": "bus", "snr_db": -5.0, "unit": "dBA", "mention_total": 24, "en_wake_total": 20, "en_tool_total": 16, "es_wake_total": 6, "es_tool_total": 6, "noise_only_total": 6, "en_woke": 1, "en_right_tool": 1, "en_wer_pct": 60.0}
+
+| Noise | SNR | English requests heard | right tool | Spanish heard | right tool | words wrong (en / es) | false wakes: mentions | noise only |
+|---|---|---|---|---|---|---|---|---|
+| truck | 10 dB(A) | 19 of 20 | 15 of 16 | 5 of 6 | 5 of 6 | 2.7% / 0.0% | 0 of 24 | 0 of 6 |
+| truck | 5 dB(A) | 1 of 20 | 1 of 16 | 0 of 6 | 0 of 6 | 0.0% / -% | 0 of 24 | 0 of 6 |
+| truck | 0 dB(A) | 0 of 20 | 0 of 16 | 0 of 6 | 0 of 6 | -% / -% | 0 of 24 | 0 of 6 |
+| truck | -5 dB(A) | 0 of 20 | 0 of 16 | 0 of 6 | 0 of 6 | -% / -% | 0 of 24 | 0 of 6 |
+| bus | 0 dB(A) | 1 of 20 | 1 of 16 | 0 of 6 | 0 of 6 | 40.0% / -% | 0 of 24 | 0 of 6 |
+| bus | -5 dB(A) | 1 of 20 | 1 of 16 | 0 of 6 | 0 of 6 | 60.0% / -% | 0 of 24 | 0 of 6 |

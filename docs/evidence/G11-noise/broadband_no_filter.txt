@@ -1,0 +1,15 @@
+{"tag": "truck_10dB", "noise": "truck", "snr_db": 10, "unit": "dB", "mention_total": 24, "en_wake_total": 20, "en_woke": 20, "en_right_tool": 16, "en_tool_total": 16, "es_wake_total": 6, "es_woke": 6, "es_right_tool": 6, "es_tool_total": 6, "noise_only_total": 6, "en_wer_pct": 2.5, "es_wer_pct": 0.0}
+{"tag": "truck_5dB", "noise": "truck", "snr_db": 5, "unit": "dB", "mention_total": 24, "en_wake_total": 20, "en_woke": 20, "en_right_tool": 16, "en_tool_total": 16, "es_wake_total": 6, "es_woke": 6, "es_right_tool": 6, "es_tool_total": 6, "noise_only_total": 6, "noise_only_speech_detected": 1, "en_wer_pct": 2.5, "es_wer_pct": 0.0}
+{"tag": "truck_0dB", "noise": "truck", "snr_db": 0, "unit": "dB", "mention_total": 24, "en_wake_total": 20, "en_woke": 20, "en_right_tool": 16, "en_tool_total": 16, "es_wake_total": 6, "es_woke": 6, "es_right_tool": 6, "es_tool_total": 6, "noise_only_total": 6, "noise_only_speech_detected": 1, "en_wer_pct": 2.5, "es_wer_pct": 0.0}
+{"tag": "bus_10dB", "noise": "bus", "snr_db": 10, "unit": "dB", "mention_total": 24, "en_wake_total": 20, "en_woke": 20, "en_right_tool": 16, "en_tool_total": 16, "es_wake_total": 6, "es_woke": 6, "es_right_tool": 6, "es_tool_total": 6, "noise_only_total": 6, "en_wer_pct": 0.0, "es_wer_pct": 0.0}
+{"tag": "bus_5dB", "noise": "bus", "snr_db": 5, "unit": "dB", "mention_total": 24, "en_wake_total": 20, "en_woke": 20, "en_right_tool": 16, "en_tool_total": 16, "es_wake_total": 6, "es_woke": 6, "es_right_tool": 6, "es_tool_total": 6, "noise_only_total": 6, "en_wer_pct": 1.2, "es_wer_pct": 0.0}
+{"tag": "bus_0dB", "noise": "bus", "snr_db": 0, "unit": "dB", "mention_total": 24, "en_wake_total": 20, "en_tool_total": 16, "mention_false_wake": 1, "es_wake_total": 6, "es_woke": 6, "es_right_tool": 6, "es_tool_total": 6, "en_woke": 17, "en_right_tool": 13, "noise_only_total": 6, "en_wer_pct": 1.5, "es_wer_pct": 0.0}
+
+| Noise | SNR | English requests heard | right tool | Spanish heard | right tool | words wrong (en / es) | false wakes: mentions | noise only |
+|---|---|---|---|---|---|---|---|---|
+| truck | 10 dB | 20 of 20 | 16 of 16 | 6 of 6 | 6 of 6 | 2.5% / 0.0% | 0 of 24 | 0 of 6 |
+| truck | 5 dB | 20 of 20 | 16 of 16 | 6 of 6 | 6 of 6 | 2.5% / 0.0% | 0 of 24 | 0 of 6 |
+| truck | 0 dB | 20 of 20 | 16 of 16 | 6 of 6 | 6 of 6 | 2.5% / 0.0% | 0 of 24 | 0 of 6 |
+| bus | 10 dB | 20 of 20 | 16 of 16 | 6 of 6 | 6 of 6 | 0.0% / 0.0% | 0 of 24 | 0 of 6 |
+| bus | 5 dB | 20 of 20 | 16 of 16 | 6 of 6 | 6 of 6 | 1.2% / 0.0% | 0 of 24 | 0 of 6 |
+| bus | 0 dB | 17 of 20 | 13 of 16 | 6 of 6 | 6 of 6 | 1.5% / 0.0% | 1 of 24 | 0 of 6 |
