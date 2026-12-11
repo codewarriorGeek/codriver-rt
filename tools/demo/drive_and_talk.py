@@ -22,6 +22,8 @@ def main():
     ap.add_argument("scenario")
     ap.add_argument("out")
     ap.add_argument("--line", nargs=2, action="append", metavar=("T", "TEXT"))
+    ap.add_argument("--clip", nargs=2, action="append", metavar=("T", "WAV"),
+                    help="also place a recorded clip (e.g. a Spanish request) at time T")
     ap.add_argument("--voice", default="Trevor")
     ap.add_argument("--tail", type=float, default=15.0, help="seconds to keep recording after the drive")
     ap.add_argument("--ptts", default=os.path.expanduser("~/hackathons/tools/tts-venv/bin/ptts"))
@@ -44,12 +46,18 @@ def main():
         i = int(t * RATE)
         track[i:i + len(s)] = s[:max(0, len(track) - i)]
         plan.append({"t": t, "said": text, "seconds": round(len(s) / RATE, 2)})
+    for t, p in (a.clip or []):
+        s = load_16k(p)
+        i = int(float(t) * RATE)
+        track[i:i + len(s)] = s[:max(0, len(track) - i)]
+        plan.append({"t": float(t), "said": os.path.basename(p), "seconds": round(len(s) / RATE, 2)})
     mic = os.path.join(a.out, "driver_track.wav")
     with wave.open(mic, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(track.tobytes())
     json.dump(plan, open(os.path.join(a.out, "plan.json"), "w"), indent=1)
 
     py = sys.executable
+    timing = {"rec_start": time.time()}
     rec = subprocess.Popen([py, os.path.join(ROOT, "tools/playout/playout.py"), "--save",
                             os.path.join(a.out, "speaker.wav"), "--seconds", str(dur)], stderr=subprocess.DEVNULL)
     time.sleep(1.0)
@@ -58,6 +66,8 @@ def main():
     talk = subprocess.Popen([py, os.path.join(ROOT, "tools/micbridge/micbridge.py"), mic, "--gap", "0"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     t0 = time.time()
+    timing["drive_and_mic_start"] = t0     # wall clock: scenario t=0 and driver_track.wav sample 0
+    json.dump(timing, open(os.path.join(a.out, "timing.json"), "w"), indent=1)
     for p in (sim, talk, rec):
         p.wait()
     print(f"drive_and_talk: {len(plan)} lines over {dur:.0f} s in {time.time() - t0:.0f} s -> {a.out}", file=sys.stderr)

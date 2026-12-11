@@ -6,6 +6,8 @@ Long-haul drivers need hands-free answers: how long they can still drive, where 
 
 CoDriver RT answers yes, and measures it. Everything runs on the QNX target, offline: wake word, speech recognition, a small language model, Trevor's voice. The safety path is a separate set of high-priority QNX processes. The assistant runs under a CPU budget, sandboxed by a QNX security policy, and is restarted if it crashes.
 
+**Measured on QNX 8.0:** collision warning to the speaker in **64 µs** (median) with the language model generating and every CPU saturated, against 19 ms and 30 missed hazards at one priority; **400 of 400** forbidden actions by the AI refused by the QNX security policy; the safety monitor back **48 ms** after a crash. Demo video: VIDEO_LINK · Every number: [CLAIMS.md](CLAIMS.md) · Pictures: [gallery](#gallery).
+
 New to QNX or trucking terms? See the [glossary](docs/GLOSSARY.md).
 
 ## What it does
@@ -41,6 +43,20 @@ Every number below has a command that reproduces it and an evidence file: [CLAIM
 | Live text to speech on QNX (Phonon, ported from Rust) | first audio 124 to 211 ms, 4x faster than real time ([G5](docs/G5-live-tts-on-qnx.md)) |
 
 Caveat: the numbers come from a QEMU/KVM virtual machine on a laptop. They show how the design behaves; a given truck computer would have its own.
+
+
+## Gallery
+
+| | |
+|---|---|
+| ![Cab display during a collision warning](docs/evidence/G10-dashboard/cab_display_collision_warning.png) **Cab display, live from QNX:** the collision warning has cut the assistant's answer; the alert reached the speaker 250 µs after the vehicle frame. | ![Architecture](docs/images/02_architecture.png) **Ten QNX processes**, each with one job and its own priority: the safety path at FIFO 40 to 50, the assistant on sporadic CPU budgets. |
+| ![Alert latency](docs/images/03_alert_latency.png) **Hazard to first alert audio**, about 3,000 hazards per run: microseconds idle, with the model generating, and with every CPU saturated. | ![One priority vs the QNX design](docs/images/04_one_priority_vs_qnx.png) **Take the priority design away** and the same software is 300 times slower, and 30 hazards are never announced. |
+| ![Security policy](docs/images/05_security_policy.png) **The AI cannot touch the truck:** the QNX security policy refused 400 of 400 forbidden actions; reading vehicle state still works. | ![Crash recovery](docs/images/06_crash_recovery.png) **Crash anything:** the safety monitor is back in 48 ms, the next warning fires in 137 µs. |
+| ![QNX features](docs/images/07_qnx_features.png) **Every guarantee maps to a QNX primitive.** | ![Cab noise](docs/images/08_cab_noise.png) **Real truck and bus noise:** 195 of 195 heard requests went to the right tool; noise alone never woke it. |
+| ![AI never supplies facts](docs/images/09_ai_never_supplies_facts.png) **The AI never supplies facts:** 27 of 27 routed, 22 of 22 answers passed the fact check. | ![Wake word](docs/images/10_wake_word.png) **Call it by name**, in English or Spanish; talking about Loomy does not wake it. |
+| ![Real vs simulated](docs/images/11_real_vs_simulated.png) **What is real and what is simulated**, and the one script that reproduces it all. | |
+
+Images are generated from the evidence files by `tools/video/make_slides.py`.
 
 ## How it is built
 
@@ -120,6 +136,10 @@ Host tests (no QNX needed): `make test` (72 tests; also clean under ASan/UBSan).
 | Ohio Turnpike plaza facts | compiled from the Ohio Turnpike and Infrastructure Commission's pages, one source link per row |
 
 CoDriver RT's own code is under the Apache License 2.0 ([LICENSE](LICENSE)).
+
+## Business case (illustrative)
+
+**Buyers:** fleet safety managers (hands-free answers for drivers without new distraction or risk) and the cockpit teams of truck makers and Tier-1 suppliers (evidence that an AI feature cannot interfere with safety functions). **Illustrative pricing:** about $12 per truck per month as a fleet licence (in-cab telematics licences list from about $39 per month), or about $10 per truck built as a royalty (in-car voice assistants earn about $5 per car). Offline means no data cost and driver audio never leaves the cab. This is not a commercial offer: the QNX licence used for this project is non-commercial.
 
 ## Limits
 
