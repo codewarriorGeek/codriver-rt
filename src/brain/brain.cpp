@@ -674,7 +674,19 @@ static void set_sporadic(int hi, int lo, int budget_ms, int period_ms)
 /* ---- requests: a named QNX channel, no network ---------------------------- */
 
 static pthread_mutex_t q_lock = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t q_cv = PTHREAD_COND_INITIALIZER;
+static pthread_cond_t q_cv; /* waits on CLOCK_MONOTONIC: see init_queue() */
+
+/* next_event() computes its deadline on CLOCK_MONOTONIC, so the condition
+ * variable must wait on that clock too. With the default (realtime) clock the
+ * deadline was always in the past and the main loop spun on one CPU. */
+static void init_queue()
+{
+    pthread_condattr_t ca;
+    pthread_condattr_init(&ca);
+    pthread_condattr_setclock(&ca, CLOCK_MONOTONIC);
+    pthread_cond_init(&q_cv, &ca);
+    pthread_condattr_destroy(&ca);
+}
 static std::deque<std::string> q_events;
 
 static void *receiver(void *)
@@ -1275,6 +1287,7 @@ int main(int argc, char **argv)
     b.tools.route = load_route(route);
     b.tools.tank_l = tank;
 
+    init_queue();
     pthread_t rth;
     pthread_create(&rth, NULL, receiver, NULL);
 
