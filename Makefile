@@ -12,7 +12,7 @@ VOICED := src/voiced/wake.c src/voiced/wake.h src/voiced/endpoint.c src/voiced/e
 SAFETY := src/vbus/vstate.c src/vbus/vstate.h src/guardian/hazard.c src/guardian/hazard.h \
           src/cabaudio/arbiter.c src/cabaudio/arbiter.h src/audio/wav.c src/audio/wav.h
 TESTS := $(BUILD)/test_hos $(BUILD)/test_dutylog $(BUILD)/test_j1939 $(BUILD)/test_pcm_wire \
-         $(BUILD)/test_voiced $(BUILD)/test_safety $(BUILD)/test_es_g2p
+         $(BUILD)/test_voiced $(BUILD)/test_safety $(BUILD)/test_es_g2p $(BUILD)/test_factcheck
 
 # QNX keeps sockets in libsocket: make vbusdump CC="qcc -Vgcc_ntox86_64" NETLIBS=-lsocket
 NETLIBS ?=
@@ -110,7 +110,7 @@ LLIBS := $(LBUILD)/src/libllama.a $(LBUILD)/ggml/src/libggml.a $(LBUILD)/ggml/sr
 $(BUILD)/brain_hos.o: src/hos/hos.c | $(BUILD)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-$(BUILD)/brain: src/brain/brain.cpp $(BUILD)/brain_hos.o src/ipc/codriver_ipc.h | $(BUILD)
+$(BUILD)/brain: src/brain/brain.cpp src/brain/factcheck.hpp $(BUILD)/brain_hos.o src/ipc/codriver_ipc.h | $(BUILD)
 	$(CXX) -std=gnu++17 -O2 -Wall -Wextra -Werror -I$(LLAMA)/include -I$(LLAMA)/ggml/include \
 	  -o $@ src/brain/brain.cpp $(BUILD)/brain_hos.o $(LLIBS) $(NETLIBS) -lm
 
@@ -156,6 +156,9 @@ ES_G2P := src/ttsd/es_g2p.c src/ttsd/es_g2p.h src/ttsd/resample.c src/ttsd/resam
 
 $(BUILD)/test_es_g2p: tests/test_es_g2p.c $(ES_G2P) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
+
+$(BUILD)/test_factcheck: tests/test_factcheck.cpp src/brain/factcheck.hpp | $(BUILD)
+	$(CXX) -std=gnu++17 -O2 -Wall -Wextra -Werror -o $@ tests/test_factcheck.cpp
 
 $(BUILD):
 	mkdir -p $@

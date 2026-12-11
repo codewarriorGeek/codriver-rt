@@ -143,8 +143,15 @@ static void flush_audio(speak_ctx_t *c)
             c->n = 0;
             return;
         }
+        if (errno == EBADF || errno == ESRCH) { /* cabaudio restarted: reconnect */
+            close(cab);
+            cab = open(CAB_PATH, O_RDWR);
+            if (cab >= 0 && write(cab, c->buf, c->n * 2) == (ssize_t)(c->n * 2))
+                goto written;
+        }
         fprintf(stderr, "ttsd: write to cabaudio: %s\n", strerror(errno));
     }
+written:
     if (c->first_ms < 0)
         c->first_ms = now_ms();
     c->n = 0;

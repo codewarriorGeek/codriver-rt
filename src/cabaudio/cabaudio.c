@@ -262,6 +262,19 @@ static void kick(void)
         MsgSendPulse(kick_coid, cd_prio(PRIO_GUARDIAN), PULSE_KICK, 0);
 }
 
+/* Only root (guardian, hosd, warden) may play or flush at COMPLIANCE or
+ * SAFETY level. The assistant runs as its own user and may only touch the
+ * ASSIST level, so it can neither cancel nor imitate a safety alert. */
+static int may_use_level(resmgr_context_t *ctp, int level)
+{
+    if (level == CAB_ASSIST)
+        return 1;
+    struct _client_info ci;
+    if (ConnectClientInfo(ctp->info.scoid, &ci, 0) == -1)
+        return 0;
+    return ci.cred.euid == 0;
+}
+
 static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb)
 {
     int st = iofunc_devctl_default(ctp, msg, ocb);
@@ -277,12 +290,18 @@ static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb)
         req.clip[sizeof req.clip - 1] = '\0';
         if (req.level < 0 || req.level >= CAB_NLEVELS)
             return EINVAL;
+        if (!may_use_level(ctp, req.level))
+            return EPERM;
         const clip_t *c = find_clip(req.clip);
         if (!c)
             return ENOENT;
         pthread_mutex_lock(&lock);
         int pre = arb_push(&arb, (cab_level_t)req.level, c->pcm, c->n, 0, req.t_event_ns, c->name);
         pthread_mutex_unlock(&lock);
+        if (pre == -2)
+            return EBUSY;  /* an assistant clip while a safety alert has the speaker */
+        if (pre < 0)
+            return ENOMEM; /* tell the caller: a lost alert must not look delivered */
         if (req.level == CAB_SAFETY || pre == 1)
             kick();
         memset(&msg->o, 0, sizeof msg->o);
@@ -295,6 +314,8 @@ static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb)
         memcpy(&level, _DEVCTL_DATA(msg->i), sizeof level);
         if (level < 0 || level >= CAB_NLEVELS)
             return EINVAL;
+        if (!may_use_level(ctp, level))
+            return EPERM;
         pthread_mutex_lock(&lock);
         int n = arb_flush(&arb, (cab_level_t)level);
         pthread_mutex_unlock(&lock);

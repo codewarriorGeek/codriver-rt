@@ -107,16 +107,26 @@ static int open_retry(const char *path, int flags)
     return -1;
 }
 
-static void request(int cab, int level, const char *clip, uint64_t t_event)
+/* A connection to a server that died (and was restarted by warden) stays
+ * dead: devctl fails with EBADF or ESRCH. Reconnect and retry once. */
+static int dead_conn(int rc) { return rc == EBADF || rc == ESRCH; }
+
+static void request(int *cab, int level, const char *clip, uint64_t t_event)
 {
-    if (cab < 0)
+    if (*cab < 0)
         return;
     cab_play_t r;
     memset(&r, 0, sizeof r);
     r.level = level;
     r.t_event_ns = t_event;
     strncpy(r.clip, clip, sizeof r.clip - 1);
-    int rc = devctl(cab, CAB_DCMD_PLAY, &r, sizeof r, NULL);
+    int rc = devctl(*cab, CAB_DCMD_PLAY, &r, sizeof r, NULL);
+    if (dead_conn(rc)) {
+        close(*cab);
+        *cab = open(CAB_PATH, O_RDWR);
+        rc = *cab < 0 ? errno : devctl(*cab, CAB_DCMD_PLAY, &r, sizeof r, NULL);
+        printf("{\"ev\":\"cab_reconnect\",\"ok\":%s}\n", rc == EOK ? "true" : "false");
+    }
     if (rc != EOK)
         fprintf(stderr, "guardian: play %s: %s\n", clip, strerror(rc));
 }
@@ -196,7 +206,15 @@ int main(int argc, char **argv)
             continue;
         wakes++;
         vstate_t v;
-        if (devctl(vfd, VBUS_DCMD_GET_STATE, &v, sizeof v, NULL) != EOK)
+        int vrc = devctl(vfd, VBUS_DCMD_GET_STATE, &v, sizeof v, NULL);
+        if (dead_conn(vrc)) {
+            /* vbusd died: our connection and its pulse registration are gone.
+             * Exit so warden restarts guardian, which reconnects in ms. */
+            printf("{\"ev\":\"vbus_lost\",\"error\":\"%s\"}\n", strerror(vrc));
+            fflush(stdout);
+            return 3;
+        }
+        if (vrc != EOK)
             continue;
         uint64_t now = mono_ns();
         int e = hz_step(&hz, &v, now);
@@ -211,7 +229,7 @@ int main(int argc, char **argv)
         pthread_mutex_unlock(&lock);
 
         if (e & HZ_FCW_ON) {
-            request(cab, CAB_SAFETY, "fcw", v.rx_ns);
+            request(&cab, CAB_SAFETY, "fcw", v.rx_ns);
             uint64_t done = mono_ns();
             printf("{\"ev\":\"fcw\",\"t_sim\":%.2f,\"ttc\":%.2f,\"speed\":%.1f,\"lead_m\":%.1f,\"lead_kmh\":%.1f,"
                    "\"decide_us\":%.1f,\"request_us\":%.1f}\n",

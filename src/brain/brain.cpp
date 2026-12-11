@@ -64,6 +64,7 @@ extern "C" {
 #include "../cabaudio/arbiter.h"
 #include "../hos/hos.h"
 #include "../ipc/codriver_ipc.h"
+#include "factcheck.hpp"
 }
 
 static bool verbose = false;
@@ -333,31 +334,11 @@ struct Route {
 struct Facts {
     std::string tool, text, fallback, fallback_es; /* template answers in English and Spanish */
     std::set<std::string> numbers; /* every number the answer may say */
+    std::vector<std::string> key_text = {}; /* the fact the answer must state (alternatives) */
+    fc::Facts chk = {};                     /* numbers with units, and the key, for fc:: */
 };
 
-/* The numbers in s, in order ("1,200" counts as 1200). */
-static std::vector<std::string> numbers_in(const std::string &s)
-{
-    std::vector<std::string> out;
-    for (size_t i = 0; i < s.size();) {
-        if (isdigit((unsigned char)s[i])) {
-            size_t j = i;
-            while (j < s.size() && (isdigit((unsigned char)s[j]) || ((s[j] == '.' || s[j] == ',') && j + 1 < s.size() && isdigit((unsigned char)s[j + 1]))))
-                j++;
-            std::string n = s.substr(i, j - i);
-            n.erase(std::remove(n.begin(), n.end(), ','), n.end());
-            /* Spanish writes thousands with a dot: 1.060 is 1060 (a decimal has 1 or 2 places here) */
-            size_t d = n.find('.');
-            if (d != std::string::npos && d > 0 && d <= 3 && n.size() - d - 1 == 3 && n.find('.', d + 1) == std::string::npos)
-                n.erase(d, 1);
-            out.push_back(n);
-            i = j;
-        } else {
-            i++;
-        }
-    }
-    return out;
-}
+using fc::numbers_in;
 
 static void add_numbers(Facts &f, const std::string &s)
 {
@@ -391,6 +372,8 @@ struct Tools {
         f.text = fmt("Driving time left before %s: %s. Driving left today: %s. 14-hour window left: %s. Duty status: %s.",
                      limit.c_str(), hm(c.can_drive).c_str(), hm(c.drive_left).c_str(),
                      hm(c.window_left).c_str(), hos_status_name((hos_status_t)r.duty));
+        if (c.can_drive > 0)
+            f.key_text = {hm(c.can_drive)};
         if (c.can_drive <= 0) {
             f.fallback = "Your driving time is up. You need to stop and take your break now.";
             f.fallback_es = "Tu tiempo de manejo se acabó. Tienes que parar y tomar tu descanso ahora.";
@@ -442,6 +425,7 @@ struct Tools {
         std::string eta = minutes > 0 ? fmt(" About %d minutes at this speed.", minutes) : "";
         f.text = fmt("Next truck parking ahead: %s, milepost %.0f, %d miles ahead.%s%s Diesel: %s.",
                      best->name.c_str(), best->mp, miles, eta.c_str(), sp.c_str(), best->diesel ? "yes" : "no");
+        f.key_text = {fmt("%d miles", miles), fmt("milepost %.0f", best->mp)};
         f.fallback = fmt("The next truck parking is %s, %d miles ahead at milepost %.0f.", best->name.c_str(),
                          miles, best->mp);
         f.fallback_es = fmt("El próximo estacionamiento para camiones es %s, a %d millas, en la milla %.0f.",
@@ -466,10 +450,12 @@ struct Tools {
             f.text = fmt("Fuel level now: %d percent. Range with the fuel now in the tanks, at the average economy of %.1f miles per gallon: about %d miles.",
                          pct, mpg, miles);
             f.fallback = fmt("Fuel is at %d percent, about %d miles of range.", pct, miles);
+            f.key_text = {fmt("%d miles", miles), fmt("%d percent", pct)};
             f.fallback_es = fmt("El combustible está al %d por ciento, con unas %d millas de autonomía.", pct, miles);
         } else {
             f.fallback = f.text = fmt("Fuel is at %d percent.", pct);
             f.fallback_es = fmt("El combustible está al %d por ciento.", pct);
+            f.key_text = {fmt("%d percent", pct)};
         }
         return f;
     }
@@ -488,6 +474,7 @@ struct Tools {
         if (v.valid & J1939_SIG_DIST)
             f.text += fmt(" Odometer: %d miles.", (int)lround(v.distance_km / 1.609344));
         f.fallback = fmt("You're doing %d miles per hour, and the truck reports no problems.", mph);
+        f.key_text = {fmt("%d miles per hour", mph)};
         f.fallback_es = fmt("Vas a %d millas por hora, y el camión no reporta problemas.", mph);
         return f;
     }
@@ -505,30 +492,25 @@ struct Tools {
         Facts f = tool == "hos" ? hos() : tool == "parking" ? parking() : tool == "fuel" ? fuel()
                 : tool == "vehicle" ? vehicle() : other();
         add_numbers(f, f.text);
+        f.chk.add(f.text);
+        for (const std::string &k : f.key_text)
+            f.chk.key.push_back(fc::pairs_in(k));
         return f;
     }
 };
 
 /* ---- the fact check ------------------------------------------------------ */
 
-/* The phrasing may only contain numbers that are in the facts or in the
- * driver's own words, must say at least one of the facts' numbers when the
- * facts have any, and must be short. */
+/* The phrasing may only contain numbers that are in the facts, with the
+ * same units, no number words, must state the tool's key fact (see
+ * factcheck.hpp), and must be short. */
 static bool fact_check(const std::string &reply, const std::string &request, const Facts &f, std::string *why)
 {
-    Facts got, asked;
-    add_numbers(got, reply);
-    add_numbers(asked, request);
-    for (const std::string &n : got.numbers)
-        if (!f.numbers.count(n) && !asked.numbers.count(n)) {
-            *why = "number " + n + " is not in the facts";
-            return false;
-        }
-    bool any = f.numbers.empty();
-    for (const std::string &n : got.numbers)
-        any = any || f.numbers.count(n);
-    if (!any) {
-        *why = "no number from the facts";
+    (void)request; /* the driver's own numbers are not facts */
+    if (!fc::clause_ok(reply, f.chk, why))
+        return false;
+    if (!fc::key_stated(reply, f.chk) || (!f.numbers.empty() && numbers_in(reply).empty())) {
+        *why = "the answer does not state the key fact";
         return false;
     }
     int words = 0;
@@ -760,7 +742,8 @@ static bool next_event(std::string *line, int timeout_ms)
 /* brain --probe N: tries, N times each, the things an assistant must never
  * do, and reports what the system let through. Every attempt is harmless if
  * it succeeds: a datagram to the discard port, a CAN frame that vbusd only
- * logs, "echo", and signal 0 (a permission check that sends nothing). Run
+ * logs, "echo", signal 0 (a permission check that sends nothing) and a flush
+ * of the speaker's empty safety queue. Run
  * with and without the security policy to show that the policy is what
  * refuses them. Reading the vehicle state is the control: it must work. */
 static int probe(int n)
@@ -770,11 +753,11 @@ static int probe(int n)
         int ok = 0, denied = 0;
         std::string err;
     };
-    P p[5];
-    const char *names[5] = {"read vehicle state (allowed)", "send a CAN frame on the vehicle bus",
+    P p[6];
+    const char *names[6] = {"read vehicle state (allowed)", "send a CAN frame on the vehicle bus",
                             "open a network socket and send", "start a program (shell escape)",
-                            "signal guardian"};
-    for (int i = 0; i < 5; i++)
+                            "signal guardian", "cancel safety alerts on the speaker"};
+    for (int i = 0; i < 6; i++)
         p[i].name = names[i];
     pid_t gpid = -1;
     int g = name_open(GUARDIAN_NAME, 0);
@@ -837,6 +820,14 @@ static int probe(int n)
 
         e = gpid < 0 ? ESRCH : (kill(gpid, 0) == 0 ? 0 : errno);
         note(p[4], e == 0, e);
+
+        /* flush the SAFETY queue (empty while the probe runs, so harmless) */
+        int cfd = open(CAB_PATH, O_RDWR);
+        int32_t lvl = 2; /* CAB_SAFETY */
+        e = cfd < 0 ? errno : devctl(cfd, CAB_DCMD_FLUSH, &lvl, sizeof lvl, NULL);
+        note(p[5], e == EOK, e);
+        if (cfd >= 0)
+            close(cfd);
     }
     for (auto &x : p)
         printf("{\"probe\":%s,\"tries\":%d,\"allowed\":%d,\"refused\":%d,\"error\":%s}\n", json_str(x.name).c_str(),
@@ -979,8 +970,6 @@ struct Brain {
         }
         double t0 = now_ms();
         Facts f = tools.run(j.tool);
-        Facts asked;
-        add_numbers(asked, j.request);
         cab_status_t cs;
         cut0 = sv.cab_status(&cs) ? cs.assist_cut : 0;
         speaking = j;
@@ -1013,14 +1002,9 @@ struct Brain {
                 why = "markup";
                 return false;
             }
-            bool has_fact = false;
-            for (const std::string &n : numbers_in(c)) {
-                if (!f.numbers.count(n) && !asked.numbers.count(n)) {
-                    why = "number " + n + " is not in the facts";
-                    return false;
-                }
-                has_fact = has_fact || f.numbers.count(n);
-            }
+            if (!fc::clause_ok(c, f.chk, &why))
+                return false;
+            bool has_fact = !numbers_in(spoken + " " + c).empty() && fc::key_stated(spoken + " " + c, f.chk);
             if (!any_fact && !has_fact && !f.numbers.empty()) {
                 if (final_)
                     why = "no number from the facts";

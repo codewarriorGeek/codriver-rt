@@ -79,15 +79,23 @@ static void append(int64_t t, hos_status_t st)
     n_log++;
 }
 
-static void request(int cab, const char *clip)
+static void request(int *cab, const char *clip)
 {
-    if (cab < 0)
+    if (*cab < 0)
+        *cab = open(CAB_PATH, O_RDWR); /* cabaudio was not up yet */
+    if (*cab < 0)
         return;
     cab_play_t r;
     memset(&r, 0, sizeof r);
     r.level = CAB_COMPLIANCE;
     strncpy(r.clip, clip, sizeof r.clip - 1);
-    devctl(cab, CAB_DCMD_PLAY, &r, sizeof r, NULL);
+    int rc = devctl(*cab, CAB_DCMD_PLAY, &r, sizeof r, NULL);
+    if (rc == EBADF || rc == ESRCH) { /* cabaudio restarted: reconnect, retry once */
+        close(*cab);
+        *cab = open(CAB_PATH, O_RDWR);
+        if (*cab >= 0)
+            devctl(*cab, CAB_DCMD_PLAY, &r, sizeof r, NULL);
+    }
 }
 
 static char *hm(int64_t s, char *b)
@@ -171,13 +179,13 @@ static void *monitor(void *arg)
         if (v.duty == HOS_DRIVING) {
             if (!warned30 && prev_left > 30 * 60 && left <= 30 * 60 && left > 0) {
                 warned30 = 1;
-                request(cab, "hos_30");
+                request(&cab, "hos_30");
                 printf("{\"ev\":\"hos_warning\",\"clip\":\"hos_30\",\"can_drive_s\":%lld}\n", (long long)left);
                 fflush(stdout);
             }
             if (!warned0 && prev_left > 0 && left <= 0) {
                 warned0 = 1;
-                request(cab, "hos_break");
+                request(&cab, "hos_break");
                 printf("{\"ev\":\"hos_warning\",\"clip\":\"hos_break\",\"until_break_s\":%lld}\n",
                        (long long)c.until_break);
                 fflush(stdout);
