@@ -17,7 +17,7 @@ type Cap = { who: string; text: string; from: number; dur: number };
 type Scene = {
   name: string; kind: string; duration: number; lines: Line[];
   image?: string; big?: string; title?: string; sub?: string; source?: string;
-  frames?: Frame[]; clips?: Clip[]; caps?: Cap[]; badges?: Cap[]; note?: string;
+  frames?: Frame[]; clips?: Clip[]; caps?: Cap[]; badges?: Cap[]; note?: string; intro?: string;
 };
 const scenes = data.scenes as Scene[];
 
@@ -79,6 +79,15 @@ const LiveScene: React.FC<{ s: Scene }> = ({ s }) => {
   return (
     <AbsoluteFill style={{ background: C.bg, fontFamily, color: C.text }}>
       {cur && <Img src={staticFile(cur.src)} style={{ position: "absolute", left: 0, top: 0, width: W, height: 1440 }} />}
+      {s.intro && (
+        <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1440, display: "flex", alignItems: "center", justifyContent: "center",
+          background: "rgba(5,8,12,0.78)", opacity: interpolate(f, [0, 8, 96, 112], [1, 1, 1, 0], clamp) }}>
+          <div style={{ maxWidth: 1500, textAlign: "center", fontFamily, color: C.text }}>
+            <div style={{ fontSize: 34, letterSpacing: "0.14em", color: C.ok, fontWeight: 700 }}>RECORDED ON QNX 8.0 · NOTHING STAGED</div>
+            <div style={{ fontSize: 76, fontWeight: 750, lineHeight: 1.18, marginTop: 26 }}>{s.intro}</div>
+          </div>
+        </div>
+      )}
       <div style={{ position: "absolute", left: W, top: 0, width: 2560 - W, height: 1440, borderLeft: `2px solid ${C.line}`,
         background: C.panel, padding: "44px 40px", display: "flex", flexDirection: "column", gap: 26 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, fontWeight: 700, letterSpacing: "0.1em", color: C.ok }}>

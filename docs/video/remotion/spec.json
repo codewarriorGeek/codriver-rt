@@ -1,34 +1,36 @@
 {
  "scenes": [
   {
-   "name": "cold",
+   "name": "open",
    "kind": "live",
    "window": [
-    27.5,
-    39.6
+    0.0,
+    15.2
    ],
-   "note": "Recorded on QNX 8.0 · nothing staged",
+   "driver_until": 11.8,
+   "intro": "A real conversation in a heavy-duty truck: the driver and Loomy, the CoDriver voice assistant.",
+   "note": "Truck-cab noise in the microphone · driver: synthetic voice",
    "lines": [],
    "caps": [
     [
-     3.1,
+     3.0,
      "DRIVER",
      "Loomy, how long can I still drive today?"
     ],
     [
-     11.3,
+     10.5,
      "LOOMY",
      "You can drive for 2 hours 30 minutes before your required break is due."
     ],
     [
-     28.2,
+     26.5,
      "DRIVER",
      "What's my fuel range, Loomy?"
     ],
     [
-     34.6,
+     32.8,
      "LOOMY",
-     "You have about 1,060 miles of..."
+     "You have about 1,060 miles of range..."
     ],
     [
      35.7,
@@ -46,7 +48,7 @@
      "Lumi, ¿hay una parada de camiones cerca?  (Loomy, is there a truck stop nearby?)"
     ],
     [
-     77.5,
+     77.2,
      "LOOMY",
      "Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante.  (There's a truck stop nearby: Great Lakes, 9 miles ahead.)"
     ]
@@ -55,17 +57,89 @@
     [
      35.7,
      "COLLISION WARNING · FRAME TO FIRST AUDIO",
-     "111 µs",
+     "63 µs",
      6.0
     ],
     [
-     11.3,
+     10.5,
      "ANSWER · FACTS FROM QNX SERVICES",
      "hours of service",
      4.5
     ],
     [
-     77.5,
+     77.2,
+     "SPANISH · HEARD AND SPOKEN ON QNX",
+     "Piper es_MX voice",
+     5.0
+    ]
+   ]
+  },
+  {
+   "name": "cold",
+   "kind": "live",
+   "window": [
+    25.8,
+    39.6
+   ],
+   "note": "Truck-cab noise in the microphone · driver: synthetic voice",
+   "lines": [],
+   "caps": [
+    [
+     3.0,
+     "DRIVER",
+     "Loomy, how long can I still drive today?"
+    ],
+    [
+     10.5,
+     "LOOMY",
+     "You can drive for 2 hours 30 minutes before your required break is due."
+    ],
+    [
+     26.5,
+     "DRIVER",
+     "What's my fuel range, Loomy?"
+    ],
+    [
+     32.8,
+     "LOOMY",
+     "You have about 1,060 miles of range..."
+    ],
+    [
+     35.7,
+     "ALERT",
+     "BRAKE! Vehicle stopping ahead"
+    ],
+    [
+     47.5,
+     "LOOMY",
+     "Earlier you asked about fuel. You have about 1060 miles of range with the current 58 percent fuel level."
+    ],
+    [
+     70.0,
+     "DRIVER",
+     "Lumi, ¿hay una parada de camiones cerca?  (Loomy, is there a truck stop nearby?)"
+    ],
+    [
+     77.2,
+     "LOOMY",
+     "Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante.  (There's a truck stop nearby: Great Lakes, 9 miles ahead.)"
+    ]
+   ],
+   "badges": [
+    [
+     35.7,
+     "COLLISION WARNING · FRAME TO FIRST AUDIO",
+     "63 µs",
+     6.0
+    ],
+    [
+     10.5,
+     "ANSWER · FACTS FROM QNX SERVICES",
+     "hours of service",
+     4.5
+    ],
+    [
+     77.2,
      "SPANISH · HEARD AND SPOKEN ON QNX",
      "Piper es_MX voice",
      5.0
@@ -91,15 +165,16 @@
    "name": "problem",
    "kind": "live",
    "window": [
-    5.0,
-    10.9
+    15.2,
+    25.6
    ],
    "mute": true,
+   "ambience": 0.35,
    "lines": [
     {
      "text": {
-      "say": "Drivers still need answers on the road: how many hours they have left, where to park, how far the fuel will go. Asking out loud beats reaching for a phone.",
-      "show": "Drivers still need answers on the road: how many hours they have left, where to park, how far the fuel will go. Asking out loud beats reaching for a phone."
+      "say": "Drivers need answers on the road like that: how many hours they have left, where to park, how far the fuel will go. Asking out loud beats reaching for a phone.",
+      "show": "Drivers need answers on the road like that: how many hours they have left, where to park, how far the fuel will go. Asking out loud beats reaching for a phone."
      }
     },
     {
@@ -107,88 +182,10 @@
       "say": "But AI is unpredictable. It can stall, max out every core, or crash. So I built CoDriver R T on Q N X to make one thing a guarantee: the warning comes first.",
       "show": "But AI is unpredictable. It can stall, max out every core, or crash. So I built CoDriver RT on QNX to make one thing a guarantee: the warning comes first."
      }
-    },
-    {
-     "text": {
-      "say": "Here's one real drive, fully offline on the Q N X target.",
-      "show": "Here's one real drive, fully offline on the QNX target."
-     }
     }
    ],
    "caps": [],
    "badges": []
-  },
-  {
-   "name": "live1",
-   "kind": "live",
-   "window": [
-    2.5,
-    16.0
-   ],
-   "driver_until": 11.0,
-   "lines": [],
-   "caps": [
-    [
-     3.1,
-     "DRIVER",
-     "Loomy, how long can I still drive today?"
-    ],
-    [
-     11.3,
-     "LOOMY",
-     "You can drive for 2 hours 30 minutes before your required break is due."
-    ],
-    [
-     28.2,
-     "DRIVER",
-     "What's my fuel range, Loomy?"
-    ],
-    [
-     34.6,
-     "LOOMY",
-     "You have about 1,060 miles of..."
-    ],
-    [
-     35.7,
-     "ALERT",
-     "BRAKE! Vehicle stopping ahead"
-    ],
-    [
-     47.5,
-     "LOOMY",
-     "Earlier you asked about fuel. You have about 1060 miles of range with the current 58 percent fuel level."
-    ],
-    [
-     70.0,
-     "DRIVER",
-     "Lumi, ¿hay una parada de camiones cerca?  (Loomy, is there a truck stop nearby?)"
-    ],
-    [
-     77.5,
-     "LOOMY",
-     "Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante.  (There's a truck stop nearby: Great Lakes, 9 miles ahead.)"
-    ]
-   ],
-   "badges": [
-    [
-     35.7,
-     "COLLISION WARNING · FRAME TO FIRST AUDIO",
-     "111 µs",
-     6.0
-    ],
-    [
-     11.3,
-     "ANSWER · FACTS FROM QNX SERVICES",
-     "hours of service",
-     4.5
-    ],
-    [
-     77.5,
-     "SPANISH · HEARD AND SPOKEN ON QNX",
-     "Piper es_MX voice",
-     5.0
-    ]
-   ]
   },
   {
    "name": "moment",
@@ -198,34 +195,35 @@
     39.6
    ],
    "mute": true,
+   "ambience": 0.35,
    "lines": [
     {
      "text": {
-      "say": "Back to that moment. The warning reached the speaker a hundred and eleven microseconds after the radar frame, and Loomy stopped mid-sentence. Once the road was clear, it picked up where it left off.",
-      "show": "Back to that moment. The warning reached the speaker 111 µs after the radar frame, and Loomy stopped mid-sentence. Once the road was clear, it picked up where it left off."
+      "say": "Back to that moment. The warning reached the speaker sixty-three microseconds after the radar frame, and Loomy stopped mid-sentence. Once the road was clear, it picked up where it left off.",
+      "show": "Back to that moment. The warning reached the speaker 63 µs after the radar frame, and Loomy stopped mid-sentence. Once the road was clear, it picked up where it left off."
      }
     }
    ],
    "caps": [
     [
-     3.1,
+     3.0,
      "DRIVER",
      "Loomy, how long can I still drive today?"
     ],
     [
-     11.3,
+     10.5,
      "LOOMY",
      "You can drive for 2 hours 30 minutes before your required break is due."
     ],
     [
-     28.2,
+     26.5,
      "DRIVER",
      "What's my fuel range, Loomy?"
     ],
     [
-     34.6,
+     32.8,
      "LOOMY",
-     "You have about 1,060 miles of..."
+     "You have about 1,060 miles of range..."
     ],
     [
      35.7,
@@ -243,7 +241,7 @@
      "Lumi, ¿hay una parada de camiones cerca?  (Loomy, is there a truck stop nearby?)"
     ],
     [
-     77.5,
+     77.2,
      "LOOMY",
      "Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante.  (There's a truck stop nearby: Great Lakes, 9 miles ahead.)"
     ]
@@ -252,17 +250,17 @@
     [
      35.7,
      "COLLISION WARNING · FRAME TO FIRST AUDIO",
-     "111 µs",
+     "63 µs",
      6.0
     ],
     [
-     11.3,
+     10.5,
      "ANSWER · FACTS FROM QNX SERVICES",
      "hours of service",
      4.5
     ],
     [
-     77.5,
+     77.2,
      "SPANISH · HEARD AND SPOKEN ON QNX",
      "Piper es_MX voice",
      5.0
@@ -274,29 +272,29 @@
    "kind": "live",
    "window": [
     46.8,
-    56.3
+    56.0
    ],
    "lines": [],
    "caps": [
     [
-     3.1,
+     3.0,
      "DRIVER",
      "Loomy, how long can I still drive today?"
     ],
     [
-     11.3,
+     10.5,
      "LOOMY",
      "You can drive for 2 hours 30 minutes before your required break is due."
     ],
     [
-     28.2,
+     26.5,
      "DRIVER",
      "What's my fuel range, Loomy?"
     ],
     [
-     34.6,
+     32.8,
      "LOOMY",
-     "You have about 1,060 miles of..."
+     "You have about 1,060 miles of range..."
     ],
     [
      35.7,
@@ -314,7 +312,7 @@
      "Lumi, ¿hay una parada de camiones cerca?  (Loomy, is there a truck stop nearby?)"
     ],
     [
-     77.5,
+     77.2,
      "LOOMY",
      "Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante.  (There's a truck stop nearby: Great Lakes, 9 miles ahead.)"
     ]
@@ -323,17 +321,17 @@
     [
      35.7,
      "COLLISION WARNING · FRAME TO FIRST AUDIO",
-     "111 µs",
+     "63 µs",
      6.0
     ],
     [
-     11.3,
+     10.5,
      "ANSWER · FACTS FROM QNX SERVICES",
      "hours of service",
      4.5
     ],
     [
-     77.5,
+     77.2,
      "SPANISH · HEARD AND SPOKEN ON QNX",
      "Piper es_MX voice",
      5.0
@@ -345,7 +343,7 @@
    "kind": "live",
    "window": [
     65.0,
-    83.0
+    82.4
    ],
    "lines": [
     {
@@ -358,24 +356,24 @@
    ],
    "caps": [
     [
-     3.1,
+     3.0,
      "DRIVER",
      "Loomy, how long can I still drive today?"
     ],
     [
-     11.3,
+     10.5,
      "LOOMY",
      "You can drive for 2 hours 30 minutes before your required break is due."
     ],
     [
-     28.2,
+     26.5,
      "DRIVER",
      "What's my fuel range, Loomy?"
     ],
     [
-     34.6,
+     32.8,
      "LOOMY",
-     "You have about 1,060 miles of..."
+     "You have about 1,060 miles of range..."
     ],
     [
      35.7,
@@ -393,7 +391,7 @@
      "Lumi, ¿hay una parada de camiones cerca?  (Loomy, is there a truck stop nearby?)"
     ],
     [
-     77.5,
+     77.2,
      "LOOMY",
      "Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante.  (There's a truck stop nearby: Great Lakes, 9 miles ahead.)"
     ]
@@ -402,17 +400,17 @@
     [
      35.7,
      "COLLISION WARNING · FRAME TO FIRST AUDIO",
-     "111 µs",
+     "63 µs",
      6.0
     ],
     [
-     11.3,
+     10.5,
      "ANSWER · FACTS FROM QNX SERVICES",
      "hours of service",
      4.5
     ],
     [
-     77.5,
+     77.2,
      "SPANISH · HEARD AND SPOKEN ON QNX",
      "Piper es_MX voice",
      5.0
@@ -505,8 +503,8 @@
     },
     {
      "text": {
-      "say": "CoDriver R T is built for fleet safety teams and the people who design truck cabs. The code and every measurement are on GitHub.",
-      "show": "CoDriver RT is built for fleet safety teams and the people who design truck cabs. The code and every measurement are on GitHub."
+      "say": "CoDriver R T is built for fleet safety teams and the people who design truck cabs. The code and all measurements are on GitHub.",
+      "show": "CoDriver RT is built for fleet safety teams and the people who design truck cabs. The code and all measurements are on GitHub."
      }
     }
    ]

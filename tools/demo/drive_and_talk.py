@@ -24,13 +24,16 @@ def main():
     ap.add_argument("--line", nargs=2, action="append", metavar=("T", "TEXT"))
     ap.add_argument("--clip", nargs=2, action="append", metavar=("T", "WAV"),
                     help="also place a recorded clip (e.g. a Spanish request) at time T")
+    ap.add_argument("--noise", help="16 kHz mono WAV of cab noise mixed under the whole driver track (looped)")
+    ap.add_argument("--snr", type=float, default=5.0,
+                    help="speech-to-noise ratio in dB (broadband, speech power over its active frames)")
     ap.add_argument("--voice", default="Trevor")
     ap.add_argument("--tail", type=float, default=15.0, help="seconds to keep recording after the drive")
     ap.add_argument("--ptts", default=os.path.expanduser("~/hackathons/tools/tts-venv/bin/ptts"))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     sc = json.load(open(a.scenario))
-    lines = [(float(t), x) for t, x in a.line] if a.line else [
+    lines = [(float(t), x) for t, x in (a.line or [])] if (a.line or a.clip) else [
         (e["t"], e["mark"][5:]) for e in sc.get("events", []) if e.get("mark", "").startswith("say: ")]
 
     dur = sc["duration"] + a.tail
@@ -51,6 +54,16 @@ def main():
         i = int(float(t) * RATE)
         track[i:i + len(s)] = s[:max(0, len(track) - i)]
         plan.append({"t": float(t), "said": os.path.basename(p), "seconds": round(len(s) / RATE, 2)})
+    if a.noise:
+        nz = load_16k(a.noise)
+        sp = [x for x in track if x]                       # speech samples only
+        p_s = sum(x * x for x in sp) / max(1, len(sp))
+        p_n = sum(x * x for x in nz) / max(1, len(nz))
+        g = (p_s / p_n / 10 ** (a.snr / 10)) ** 0.5 if p_n else 0.0
+        for i in range(len(track)):
+            v = track[i] + g * nz[i % len(nz)]
+            track[i] = int(max(-32768, min(32767, v)))
+        plan.append({"noise": os.path.basename(a.noise), "snr_db": a.snr})
     mic = os.path.join(a.out, "driver_track.wav")
     with wave.open(mic, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(track.tobytes())

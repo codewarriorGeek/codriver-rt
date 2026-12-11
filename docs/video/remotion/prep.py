@@ -11,7 +11,8 @@ or the live-run windows. A "live" scene names windows of the recorded run
 import argparse, hashlib, json, os, shutil, subprocess, wave
 
 FPS, LEAD, GAP, TAIL = 30, 0.4, 0.35, 0.8
-PTTS = os.environ.get("PTTS", "ptts")   # Phonon text to speech (pip install from xn-ptts)
+VOICE = os.environ.get("VOICE", "Trevor")   # narrator voice
+PTTS = os.environ.get("PTTS", "ptts")   # Phonon text to speech
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUB = os.path.join(HERE, "public")
 CACHE = os.path.join(HERE, "tts_cache")
@@ -24,10 +25,10 @@ def dur(p):
 
 def tts(text):
     os.makedirs(CACHE, exist_ok=True)
-    key = hashlib.sha1(f"Trevor|{text}".encode()).hexdigest()[:12]
+    key = hashlib.sha1(f"{VOICE}|{text}".encode()).hexdigest()[:12]
     p = os.path.join(CACHE, key + ".wav")
     if not os.path.exists(p):
-        subprocess.run([PTTS, "-m", "hf://gradium/phonon-31m-en", "-l", "en", "-q", "q8_0", "-v", "Trevor",
+        subprocess.run([PTTS, "-m", "hf://gradium/phonon-31m-en", "-l", "en", "-q", "q8_0", "-v", VOICE,
                         "-s", "1", "-o", p, text], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return p
 
@@ -85,9 +86,12 @@ def main():
                     fr.append({"src": rel, "at": max(0, round((rt - w0) * FPS))})
             out["frames"] = fr
             n = round((w1 - w0) * FPS)
-            if sc.get("note"):
-                out["note"] = sc["note"]
-            out["clips"] = [] if sc.get("mute") else [{"src": "run/driver.wav", "from": 0, "startFrom": round(w0 * FPS),
+            for k in ("note", "intro"):
+                if sc.get(k):
+                    out[k] = sc[k]
+            amb = [{"src": "run/driver.wav", "from": 0, "startFrom": round(w0 * FPS), "dur": n,
+                    "volume": sc["ambience"]}] if sc.get("ambience") else []
+            out["clips"] = amb if sc.get("mute") else [{"src": "run/driver.wav", "from": 0, "startFrom": round(w0 * FPS),
                              "dur": min(n, round((sc.get("driver_until", w1) - w0) * FPS)), "volume": 0.9},
                             {"src": "run/speaker.wav", "from": 0, "startFrom": max(0, round((w0 - spk_offset) * FPS)), "dur": n}]
             out["caps"] = [{"who": c[1], "text": c[2], "from": round((c[0] - w0) * FPS), "dur": 0}
