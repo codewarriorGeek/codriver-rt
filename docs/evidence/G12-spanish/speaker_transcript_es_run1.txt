@@ -1,0 +1,9 @@
+[  10.3 -   19.1] ¿Puedes manejar dos horas y 30 minutos más antes de que te requiera un descanso obligatorio?
+[  19.1 -   26.7] ¿Puedes estacionarte en el GRAT la que es a 10 millas adelante pero no hay información sobre con...
+[  26.7 -   36.0] Y en 1060 millas de combustible con el nivel actual del 58%...
+[  36.0 -   37.0] Estoy...
+[  37.0 -   38.0] BREAK
+[  38.0 -   40.0] VEHICLE STOPPING AHEAD
+[  47.7 -   71.1] Antes preguntaste por el camión, estoy viajando a 37 anillas por hora.
+[  71.1 -   81.3] Tienes dos horas y 29 minutos de tiempo restante antes de tu descanso obligatorio.
+[  81.3 -   86.6] Hay una parada de camiones cerca, crea plaques a 9 millas adelante.

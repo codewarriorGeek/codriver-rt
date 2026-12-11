@@ -91,7 +91,8 @@ speed while ttsd works in parallel on the same 4 vCPUs is what limits it.
 
 **Spanish-speaking driver** (`docs/evidence/G6-brain/spanish_requests.txt`).
 Parakeet v3 recognises Spanish, and the router works on the meaning, so a
-driver can ask in Spanish; the answer comes back in English. Six Spanish
+driver can ask in Spanish; at this step the answer came back in English (since G12 it
+is spoken in Spanish: `docs/G12-spanish-replies.md`). Six Spanish
 requests (synthetic voice) during the money-shot drive:
 
 | Driver said | voiced heard | Tool | Cab speaker |

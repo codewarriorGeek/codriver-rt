@@ -1,0 +1,30 @@
+Puedes manejar 2 horas y 30 minutos antes de tu descanso obligatorio de 30 minutos.
+Puedes manejar 1 hora y 5 minutos antes del final de tu ventana de 14 horas.
+Tu tiempo de manejo se acabó. Tienes que parar y tomar tu descanso ahora.
+Todavía no tengo tu registro de horas, así que no puedo calcular tu tiempo de manejo.
+El próximo estacionamiento para camiones es Great Lakes, a 9 millas, en el kilómetro 170.
+La siguiente parada de camiones está a unos 9 minutos, con 120 espacios y diésel.
+No queda estacionamiento para camiones en esta ruta en mi tabla.
+No tengo la tabla de estacionamiento ni tu posición en la ruta.
+El combustible está al 58 por ciento, con unas 1060 millas de autonomía.
+Te quedan unas 1,060 millas con el 58% del tanque.
+No puedo leer el nivel de combustible ahora mismo.
+Vas a 62 millas por hora y el camión no reporta problemas.
+El motor va a 1450 revoluciones por minuto y el odómetro marca 123456 millas.
+No tengo datos del camión en este momento.
+Puedo ayudarte con tu tiempo de manejo, el estacionamiento, el combustible y el estado del camión.
+Antes preguntaste por tu tiempo de manejo.
+Antes preguntaste por el estacionamiento.
+Antes preguntaste por el combustible.
+Antes preguntaste por el camión.
+Necesitas tomar tu descanso en 2 horas y 29 minutos.
+Hay un área de descanso a 15 millas, cerca de la salida 142.
+Llegarás a la próxima gasolinera en unos 20 minutos si mantienes esta velocidad.
+Con el combustible actual puedes recorrer aproximadamente 980 millas más.
+Recuerda que el límite semanal es de 70 horas en 8 días.
+Quedan 4 horas y 15 minutos en tu ventana de catorce horas.
+Tu estado de servicio es conduciendo, y llevas 6 horas al volante.
+Frena, vehículo detenido adelante. Mantén la distancia de seguridad.
+La autopista de Ohio tiene paradas de servicio con comida, baños y duchas.
+Buenas noches, conductor; la temperatura exterior es agradable y el tráfico es ligero.
+¿Quieres que te avise cuando falten quince minutos para tu descanso?

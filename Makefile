@@ -12,7 +12,7 @@ VOICED := src/voiced/wake.c src/voiced/wake.h src/voiced/endpoint.c src/voiced/e
 SAFETY := src/vbus/vstate.c src/vbus/vstate.h src/guardian/hazard.c src/guardian/hazard.h \
           src/cabaudio/arbiter.c src/cabaudio/arbiter.h src/audio/wav.c src/audio/wav.h
 TESTS := $(BUILD)/test_hos $(BUILD)/test_dutylog $(BUILD)/test_j1939 $(BUILD)/test_pcm_wire \
-         $(BUILD)/test_voiced $(BUILD)/test_safety
+         $(BUILD)/test_voiced $(BUILD)/test_safety $(BUILD)/test_es_g2p
 
 # QNX keeps sockets in libsocket: make vbusdump CC="qcc -Vgcc_ntox86_64" NETLIBS=-lsocket
 NETLIBS ?=
@@ -71,9 +71,27 @@ safety: $(BUILD)/vbusd $(BUILD)/guardian $(BUILD)/cabaudio $(BUILD)/cabctl
 PHONON ?= $(HOME)/qnx/rust/xn-ptts
 PTTS_LIB := $(PHONON)/target/x86_64-pc-qnx/release/libptts_ffi.a
 
-$(BUILD)/ttsd: src/ttsd/ttsd.c src/ipc/codriver_ipc.h $(PTTS_LIB) | $(BUILD)
-	$(CC) $(QFLAGS) -I$(PHONON)/ptts-ffi/include -o $@ src/ttsd/ttsd.c $(PTTS_LIB) \
-	  -lsocket -lregex -lfsnotify -lgcc_s -lc -lm
+# and, for Spanish, sherpa-onnx's C API with a Piper voice (see the companion
+# port, sherpa-onnx-qnx): static sherpa libraries, onnxruntime as a shared
+# library, found on the target in /data/sherpa/lib (rpath).
+SHERPA ?= $(HOME)/qnx/sherpa-onnx
+SHERPA_BUILD ?= $(HOME)/qnx/sherpa-build
+ORT_LIB ?= $(QNX_TARGET)/x86_64/usr/local/lib/libonnxruntime.so
+SL := $(SHERPA_BUILD)/lib
+SHERPA_LIBS := $(SL)/libsherpa-onnx-c-api.a $(SL)/libsherpa-onnx-core.a $(SL)/libutf8proc.a \
+  $(SL)/libkaldi-hmm-gmm-core.a $(SL)/libkaldi-native-fbank-core.a $(SL)/libkissfft-float.a \
+  $(SL)/libkaldi-decoder-core.a $(SL)/libsherpa-onnx-kaldifst-core.a \
+  -Wl,--push-state,--whole-archive $(SL)/libfstlookahead.a $(SL)/libfstngram.a -Wl,--pop-state \
+  $(SL)/libkaldi-native-io-core.a $(SL)/libssentencepiece_core.a $(ORT_LIB) \
+  $(SL)/libsherpa-onnx-fstfar.a $(SL)/libsherpa-onnx-fst.a
+TTSD_SRC := src/ttsd/ttsd.c src/ttsd/es_g2p.c src/ttsd/resample.c
+
+$(BUILD)/ttsd: $(TTSD_SRC) src/ttsd/es_g2p.h src/ttsd/resample.h src/ipc/codriver_ipc.h $(PTTS_LIB) | $(BUILD)
+	$(CC) $(QFLAGS) -I$(PHONON)/ptts-ffi/include -I$(SHERPA) -c -o $(BUILD)/ttsd.o src/ttsd/ttsd.c
+	$(CC) $(QFLAGS) -c -o $(BUILD)/es_g2p.o src/ttsd/es_g2p.c
+	$(CC) $(QFLAGS) -c -o $(BUILD)/resample.o src/ttsd/resample.c
+	$(CXX) -o $@ $(BUILD)/ttsd.o $(BUILD)/es_g2p.o $(BUILD)/resample.o $(SHERPA_LIBS) $(PTTS_LIB) \
+	  -Wl,--disable-new-dtags,-rpath,/data/sherpa/lib -lsocket -lregex -lfsnotify -lgcc_s -lc -lm
 
 ttsd: $(BUILD)/ttsd
 
@@ -132,6 +150,11 @@ $(BUILD)/test_voiced: tests/test_voiced.c $(VOICED) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
 
 $(BUILD)/test_safety: tests/test_safety.c $(SAFETY) $(VBUS) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
+
+ES_G2P := src/ttsd/es_g2p.c src/ttsd/es_g2p.h src/ttsd/resample.c src/ttsd/resample.h
+
+$(BUILD)/test_es_g2p: tests/test_es_g2p.c $(ES_G2P) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
 
 $(BUILD):

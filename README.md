@@ -37,7 +37,7 @@ Every number below has a command that reproduces it and an evidence file: [CLAIM
 | Spoken question to spoken answer | about 3.3 s from the end of the question to the first word |
 | Wake word "Loomy" alone (40 clips, 4 voices, clean and noisy) | woke 40 of 40, false wakes 0 of 48 ([G3](docs/G3-voiced-on-qnx.md)) |
 | Requests spoken into real truck-cab noise (A-weighted) | heard 23 of 26 at 10 dB(A), 17 at 5 dB(A), 10 at 0 dB(A) with a 200 Hz high-pass filter; every heard request went to the right tool (195 of 195); noise alone never woke Loomy ([G11](docs/G11-cab-noise.md)) |
-| Spanish-speaking driver | 6 of 6 Spanish requests heard and routed (answers in English for now) ([G6](docs/G6-brain-on-qnx.md)) |
+| Spanish-speaking driver | 6 of 6 Spanish requests heard, routed and answered in spoken Spanish by a Spanish voice on QNX ([G12](docs/G12-spanish-replies.md)) |
 | Live text to speech on QNX (Phonon, ported from Rust) | first audio 124 to 211 ms, 4x faster than real time ([G5](docs/G5-live-tts-on-qnx.md)) |
 
 Caveat: the numbers come from a QEMU/KVM virtual machine on a laptop. They show how the design behaves; a given truck computer would have its own.
@@ -95,7 +95,7 @@ tools/judge/demo.sh dashboard    # the cab display
 tools/qnx/secure_rebuild.sh && tools/judge/demo.sh probe
 ```
 
-Host tests (no QNX needed): `make test` (43 tests; also clean under ASan/UBSan).
+Host tests (no QNX needed): `make test` (72 tests; also clean under ASan/UBSan).
 
 ## Repository
 
@@ -106,7 +106,7 @@ Host tests (no QNX needed): `make test` (43 tests; also clean under ASan/UBSan).
 | `ports/` | patches and build scripts for llama.cpp, whisper.cpp and Phonon on QNX 8.0 |
 | `tools/` | drive simulator, mic bridge, speaker, harness, dashboard, VM scripts, judge script |
 | `data/` | service list for warden, trip plan, Ohio Turnpike parking table (sources in `data/parking/README.md`) |
-| `docs/` | one write-up per step, G0 to G11, with `evidence/` |
+| `docs/` | one write-up per step, G0 to G12, with `evidence/` |
 
 ## Models and data
 

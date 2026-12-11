@@ -1,0 +1,37 @@
+{"ev":"command","t":5.98,"via":"wake","speech_ms":2752,"asr_ms":803,"text":"cuántas horas puedo manejar hoy?"}
+{"ev":"command","t":14.98,"via":"wake","speech_ms":2752,"asr_ms":263,"text":"dónde puedo estacionar esta noche?"}
+{"ev":"command","t":23.68,"via":"wake","speech_ms":2432,"asr_ms":234,"text":"cuánto combustible me queda."}
+{"ev":"command","t":32.45,"via":"wake","speech_ms":2240,"asr_ms":537,"text":"A qué velocidad voy?"}
+{"ev":"command","t":67.17,"via":"wake","speech_ms":2944,"asr_ms":396,"text":"cuando tengo que tomar mi descanso."}
+{"ev":"command","t":76.77,"via":"wake","speech_ms":2560,"asr_ms":571,"text":"hay una parada de camiones cerca."}
+{"ev":"stream_end","audio_s":116.99,"commands":6,"wakes":6,"ignored":0,"dropped":0}
+{"ev":"request","n":1,"tool":"hos","lang":"es","route_ms":771,"prompt_tokens":20,"text":"cuántas horas puedo manejar hoy?"}
+{"ev":"speak","tool":"hos","phrase":"llm","first_clause_ms":1432,"phrase_ms":2183,"clauses":2,"words":16,"lang":"es","repeat":false,"text":"Puedes manejar 2 horas y 30 minutos más antes de que te requiera un descanso obligatorio."}
+{"ev":"request","n":2,"tool":"parking","lang":"es","route_ms":738,"prompt_tokens":21,"text":"dónde puedo estacionar esta noche?"}
+{"ev":"speak","tool":"parking","phrase":"llm","first_clause_ms":1746,"phrase_ms":2519,"clauses":2,"words":19,"lang":"es","repeat":false,"text":"Puedes estacionarte en el Great Lakes, a 10 millas adelante, pero no hay información sobre cuántos espacios están libres."}
+{"ev":"request","n":3,"tool":"fuel","lang":"es","route_ms":438,"prompt_tokens":18,"text":"cuánto combustible me queda."}
+{"ev":"speak","tool":"fuel","phrase":"llm","first_clause_ms":1210,"phrase_ms":1849,"clauses":2,"words":11,"lang":"es","repeat":false,"text":"Tiene 1060 millas de combustible con el nivel actual del 58%."}
+{"ev":"answered","tool":"fuel","total_ms":7976}
+{"ev":"request","n":4,"tool":"vehicle","lang":"es","route_ms":528,"prompt_tokens":18,"text":"A qué velocidad voy?"}
+{"ev":"speak","tool":"vehicle","phrase":"llm","first_clause_ms":1229,"phrase_ms":1229,"clauses":1,"words":7,"lang":"es","repeat":false,"text":"Estoy viajando a 62 millas por hora."}
+{"ev":"interrupted","tool":"vehicle","after_ms":1803}
+{"ev":"speak","tool":"vehicle","phrase":"llm","first_clause_ms":1513,"phrase_ms":1513,"clauses":1,"words":12,"lang":"es","repeat":true,"text":"Antes preguntaste por el camión. Estoy viajando a 37 millas por hora."}
+{"ev":"answered","tool":"vehicle","total_ms":5624}
+{"ev":"request","n":5,"tool":"hos","lang":"es","route_ms":454,"prompt_tokens":20,"text":"cuando tengo que tomar mi descanso."}
+{"ev":"speak","tool":"hos","phrase":"llm","first_clause_ms":1599,"phrase_ms":2123,"clauses":2,"words":14,"lang":"es","repeat":false,"text":"Tienes 2 horas y 29 minutos de tiempo restante antes de tu descanso obligatorio."}
+{"ev":"answered","tool":"hos","total_ms":8353}
+{"ev":"request","n":6,"tool":"parking","lang":"es","route_ms":662,"prompt_tokens":21,"text":"hay una parada de camiones cerca."}
+{"ev":"speak","tool":"parking","phrase":"llm","first_clause_ms":1763,"phrase_ms":1763,"clauses":1,"words":12,"lang":"es","repeat":false,"text":"Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante."}
+{"ev":"answered","tool":"parking","total_ms":7071}
+{"ev":"spoke","lang":"es","chars":45,"audio_s":3.39,"first_audio_ms":335,"synth_ms":347,"rtf":0.10,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":54,"audio_s":3.38,"first_audio_ms":183,"synth_ms":184,"rtf":0.05,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":65,"audio_s":4.50,"first_audio_ms":350,"synth_ms":410,"rtf":0.09,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":68,"audio_s":3.60,"first_audio_ms":238,"synth_ms":240,"rtf":0.07,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":37,"audio_s":2.72,"first_audio_ms":225,"synth_ms":226,"rtf":0.08,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":33,"audio_s":3.84,"first_audio_ms":204,"synth_ms":206,"rtf":0.05,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":41,"audio_s":2.90,"first_audio_ms":151,"synth_ms":152,"rtf":0.05,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":38,"audio_s":2.46,"first_audio_ms":193,"synth_ms":193,"rtf":0.08,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":41,"audio_s":2.97,"first_audio_ms":136,"synth_ms":137,"rtf":0.05,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":51,"audio_s":4.03,"first_audio_ms":261,"synth_ms":261,"rtf":0.06,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":38,"audio_s":2.46,"first_audio_ms":130,"synth_ms":131,"rtf":0.05,"cancelled":false,"cut":false}
+{"ev":"spoke","lang":"es","chars":72,"audio_s":5.03,"first_audio_ms":269,"synth_ms":272,"rtf":0.05,"cancelled":false,"cut":false}

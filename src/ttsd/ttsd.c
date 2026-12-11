@@ -13,17 +13,27 @@
  * CPU, then drops below everything that matters. Phonon's worker threads
  * are created after the policy is set and inherit it.
  *
+ * Spanish: text that starts with "[es] " is spoken by a Piper voice
+ * (es_MX-ald-medium) through sherpa-onnx instead. sherpa-onnx 2.0 has no
+ * phonemizer of its own, so es_g2p.c turns the Spanish text into the IPA the
+ * voice was trained on; the 22,050 Hz audio is resampled to cabaudio's
+ * 24,000 Hz and goes through the same queue, priority and cut handling.
+ *
  * The text itself is never logged, only its length and timings.
  *
- *   ttsd [-m MODEL_DIR] [-v VOICE] [-t THREADS] [-n]
+ *   ttsd [-m MODEL_DIR] [-v VOICE] [-t THREADS] [-s ES_VOICE_DIR] [-n]
  *     -m  Phonon checkpoint folder, voices in MODEL_DIR/voices
  *         (default /data/models/phonon-31m-en)
  *     -v  voice name (default Trevor)
  *     -t  synthesis threads (default 2)
+ *     -s  Piper voice folder for Spanish (*.onnx and tokens.txt; default
+ *         /data/sherpa/models/vits-piper-es_MX-ald-medium; "-" for none, then
+ *         Spanish text is read by the English voice)
  *     -n  do not send audio to cabaudio (benchmark)
  */
 #define _QNX_SOURCE
 #include <devctl.h>
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -39,7 +49,10 @@
 
 #include "../cabaudio/arbiter.h"
 #include "../ipc/codriver_ipc.h"
+#include "es_g2p.h"
 #include "ptts.h"
+#include "resample.h"
+#include "sherpa-onnx/c-api/c-api.h"
 
 #define QLEN 8
 #define FLUSH_SAMPLES 2400 /* 100 ms at 24 kHz */
@@ -57,6 +70,8 @@ static volatile int cancel_now;
 static tts_status_t stat_;
 
 static PttsHandle *tts;
+static const SherpaOnnxOfflineTts *es_tts; /* Spanish voice, or NULL */
+static int es_rate;
 static int cab = -1;
 static int no_audio;
 
@@ -150,6 +165,46 @@ static bool on_frame(const float *pcm, size_t n, void *user)
     return !cancel_now;
 }
 
+/* sherpa-onnx hands over the audio of each sentence as it is made */
+static int32_t on_es_audio(const float *pcm, int32_t n, float progress, void *user)
+{
+    (void)progress;
+    if (n <= 0)
+        return !cancel_now;
+    size_t m = resample_len((size_t)n, es_rate, CAB_RATE);
+    float *out = malloc(m * sizeof *out);
+    if (!out)
+        return 0;
+    resample(pcm, (size_t)n, es_rate, out, CAB_RATE);
+    bool go = on_frame(out, m, user);
+    free(out);
+    return go ? 1 : 0;
+}
+
+#define ES_MAX_CPS 4096
+#define ES_MAX_SENT 32
+
+static bool speak_es(const char *text, speak_ctx_t *c)
+{
+    static int32_t cps[ES_MAX_CPS], lens[ES_MAX_SENT];
+    int ns = 0;
+    int n = es_phonemize(text, cps, ES_MAX_CPS, lens, ES_MAX_SENT, &ns);
+    if (n <= 0 || ns <= 0)
+        return true; /* nothing to say */
+    SherpaOnnxGenerationConfig g;
+    memset(&g, 0, sizeof g);
+    g.speed = 1.0f;
+    g.silence_scale = 0.2f;
+    g.phoneme_codepoints = cps;
+    g.phoneme_codepoints_lens = lens;
+    g.phoneme_codepoints_num_sentences = ns;
+    const SherpaOnnxGeneratedAudio *a = SherpaOnnxOfflineTtsGenerateWithConfig(es_tts, text, &g, on_es_audio, c);
+    if (!a)
+        return false;
+    SherpaOnnxDestroyOfflineTtsGeneratedAudio(a);
+    return true;
+}
+
 static void *worker(void *arg)
 {
     (void)arg;
@@ -174,7 +229,8 @@ static void *worker(void *arg)
         double t0 = now_ms();
         PttsResult r;
         memset(&r, 0, sizeof r);
-        bool ok = ptts_speak(tts, u.text, on_frame, &c, &r);
+        bool es = !strncmp(u.text, "[es] ", 5);
+        bool ok = es && es_tts ? speak_es(u.text + 5, &c) : ptts_speak(tts, es ? u.text + 5 : u.text, on_frame, &c, &r);
         if (!cancel_now)
             flush_audio(&c);
         double t1 = now_ms();
@@ -194,10 +250,10 @@ static void *worker(void *arg)
         pthread_mutex_unlock(&lock);
 
         if (!ok && !cancel_now)
-            fprintf(stderr, "ttsd: speak failed: %s\n", ptts_last_error(tts));
-        printf("{\"ev\":\"spoke\",\"chars\":%zu,\"audio_s\":%.2f,\"first_audio_ms\":%.0f,"
+            fprintf(stderr, "ttsd: speak failed: %s\n", es ? "Spanish voice" : ptts_last_error(tts));
+        printf("{\"ev\":\"spoke\",\"lang\":\"%s\",\"chars\":%zu,\"audio_s\":%.2f,\"first_audio_ms\":%.0f,"
                "\"synth_ms\":%.0f,\"rtf\":%.2f,\"cancelled\":%s,\"cut\":%s}\n",
-               strlen(u.text), audio_s, s.last_ttfa_ms, t1 - t0, s.last_rtf,
+               es ? "es" : "en", strlen(u.text), audio_s, s.last_ttfa_ms, t1 - t0, s.last_rtf,
                cancel_now && !c.cut ? "true" : "false", c.cut ? "true" : "false");
         fflush(stdout);
     }
@@ -311,9 +367,55 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
     return _RESMGR_NOREPLY;
 }
 
+/* The Spanish voice: DIR holds one *.onnx (Piper, exported by sherpa-onnx) and tokens.txt. */
+static void load_spanish(const char *dir, int threads)
+{
+    char model[512] = "", tokens[512];
+    DIR *d = opendir(dir);
+    struct dirent *e;
+    while (d && (e = readdir(d))) {
+        size_t L = strlen(e->d_name);
+        if (L > 5 && !strcmp(e->d_name + L - 5, ".onnx")) {
+            snprintf(model, sizeof model, "%s/%s", dir, e->d_name);
+            break;
+        }
+    }
+    if (d)
+        closedir(d);
+    snprintf(tokens, sizeof tokens, "%s/tokens.txt", dir);
+    if (!model[0] || access(tokens, R_OK)) {
+        fprintf(stderr, "ttsd: no Spanish voice in %s; Spanish is read by the English voice\n", dir);
+        return;
+    }
+    SherpaOnnxOfflineTtsConfig cfg;
+    memset(&cfg, 0, sizeof cfg);
+    cfg.model.vits.model = model;
+    cfg.model.vits.tokens = tokens;
+    cfg.model.vits.noise_scale = 0.667f;
+    cfg.model.vits.noise_scale_w = 0.8f;
+    cfg.model.vits.length_scale = 1.0f;
+    cfg.model.num_threads = threads > 0 ? threads : 2;
+    cfg.model.provider = "cpu";
+    cfg.max_num_sentences = 1; /* hand over audio sentence by sentence */
+    es_tts = SherpaOnnxCreateOfflineTts(&cfg);
+    if (!es_tts) {
+        fprintf(stderr, "ttsd: cannot load the Spanish voice %s\n", model);
+        return;
+    }
+    es_rate = SherpaOnnxOfflineTtsSampleRate(es_tts);
+    /* warm-up, unheard, like the English voice */
+    static speak_ctx_t w;
+    int saved = no_audio;
+    no_audio = 1;
+    w.first_ms = -1;
+    speak_es("Listo.", &w);
+    no_audio = saved;
+}
+
 int main(int argc, char **argv)
 {
     const char *model = "/data/models/phonon-31m-en", *voice = "Trevor", *threads = "2";
+    const char *es_dir = "/data/sherpa/models/vits-piper-es_MX-ald-medium";
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-m") && i + 1 < argc)
             model = argv[++i];
@@ -321,10 +423,12 @@ int main(int argc, char **argv)
             voice = argv[++i];
         else if (!strcmp(argv[i], "-t") && i + 1 < argc)
             threads = argv[++i];
+        else if (!strcmp(argv[i], "-s") && i + 1 < argc)
+            es_dir = argv[++i];
         else if (!strcmp(argv[i], "-n"))
             no_audio = 1;
         else {
-            fprintf(stderr, "usage: %s [-m MODEL_DIR] [-v VOICE] [-t THREADS] [-n]\n", argv[0]);
+            fprintf(stderr, "usage: %s [-m MODEL_DIR] [-v VOICE] [-t THREADS] [-s ES_VOICE_DIR|-] [-n]\n", argv[0]);
             return 2;
         }
     }
@@ -358,6 +462,8 @@ int main(int argc, char **argv)
         ptts_speak(tts, "Ready to drive.", on_frame, &w, &r);
         no_audio = saved;
     }
+    if (strcmp(es_dir, "-"))
+        load_spanish(es_dir, atoi(threads));
     double load_ms = now_ms() - t0;
 
     if (!no_audio) {
@@ -389,9 +495,9 @@ int main(int argc, char **argv)
 
     pthread_t th;
     pthread_create(&th, NULL, worker, NULL);
-    printf("{\"ev\":\"ttsd_ready\",\"path\":\"%s\",\"voice\":\"%s\",\"threads\":%s,"
+    printf("{\"ev\":\"ttsd_ready\",\"path\":\"%s\",\"voice\":\"%s\",\"spanish\":%s,\"threads\":%s,"
            "\"load_ms\":%.0f,\"sched\":\"sporadic 12/4 60ms/100ms\"}\n",
-           TTS_PATH, voice, threads, load_ms);
+           TTS_PATH, voice, es_tts ? "true" : "false", threads, load_ms);
     fflush(stdout);
 
     dispatch_context_t *ctp = dispatch_context_alloc(dpp);

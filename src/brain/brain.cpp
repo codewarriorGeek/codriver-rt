@@ -301,6 +301,22 @@ static std::string hm(int64_t s)
     return fmt("%lld minute%s", (long long)m, m == 1 ? "" : "s");
 }
 
+static std::string hm_es(int64_t s)
+{
+    if (s < 0)
+        s = 0;
+    int64_t h = s / 3600, m = (s % 3600 + 30) / 60;
+    if (m == 60) {
+        h++;
+        m = 0;
+    }
+    std::string hs = fmt("%lld hora%s", (long long)h, h == 1 ? "" : "s");
+    std::string ms = fmt("%lld minuto%s", (long long)m, m == 1 ? "" : "s");
+    if (h && m)
+        return hs + " y " + ms;
+    return h ? hs : ms;
+}
+
 struct Plaza {
     std::string name, dir;
     double mp = 0;
@@ -315,7 +331,7 @@ struct Route {
 };
 
 struct Facts {
-    std::string tool, text, fallback;
+    std::string tool, text, fallback, fallback_es; /* template answers in English and Spanish */
     std::set<std::string> numbers; /* every number the answer may say */
 };
 
@@ -330,6 +346,10 @@ static std::vector<std::string> numbers_in(const std::string &s)
                 j++;
             std::string n = s.substr(i, j - i);
             n.erase(std::remove(n.begin(), n.end(), ','), n.end());
+            /* Spanish writes thousands with a dot: 1.060 is 1060 (a decimal has 1 or 2 places here) */
+            size_t d = n.find('.');
+            if (d != std::string::npos && d > 0 && d <= 3 && n.size() - d - 1 == 3 && n.find('.', d + 1) == std::string::npos)
+                n.erase(d, 1);
             out.push_back(n);
             i = j;
         } else {
@@ -353,27 +373,31 @@ struct Tools {
 
     Facts hos()
     {
-        Facts f{"hos", "", "", {}};
+        Facts f{"hos", "", "", "", {}};
         hos_report_t r;
         if (!sv->clocks(&r)) {
             f.fallback = f.text = "I don't have your duty log yet, so I can't work out your driving time.";
+            f.fallback_es = "Todavía no tengo tu registro de horas, así que no puedo calcular tu tiempo de manejo.";
             return f;
         }
         const hos_clocks_t &c = r.clocks;
-        std::string limit = "the 11-hour driving limit";
+        std::string limit = "the 11-hour driving limit", limit_es = "el límite de 11 horas de manejo";
         if (c.can_drive == c.until_break)
-            limit = "your required 30-minute break";
+            limit = "your required 30-minute break", limit_es = "tu descanso obligatorio de 30 minutos";
         else if (c.can_drive == c.window_left)
-            limit = "the end of your 14-hour window";
+            limit = "the end of your 14-hour window", limit_es = "el final de tu ventana de 14 horas";
         else if (c.can_drive == c.cycle_left)
-            limit = "your weekly limit";
+            limit = "your weekly limit", limit_es = "tu límite semanal";
         f.text = fmt("Driving time left before %s: %s. Driving left today: %s. 14-hour window left: %s. Duty status: %s.",
                      limit.c_str(), hm(c.can_drive).c_str(), hm(c.drive_left).c_str(),
                      hm(c.window_left).c_str(), hos_status_name((hos_status_t)r.duty));
-        if (c.can_drive <= 0)
+        if (c.can_drive <= 0) {
             f.fallback = "Your driving time is up. You need to stop and take your break now.";
-        else
+            f.fallback_es = "Tu tiempo de manejo se acabó. Tienes que parar y tomar tu descanso ahora.";
+        } else {
             f.fallback = fmt("You can drive for %s before %s.", hm(c.can_drive).c_str(), limit.c_str());
+            f.fallback_es = fmt("Puedes manejar %s antes de %s.", hm_es(c.can_drive).c_str(), limit_es.c_str());
+        }
         return f;
     }
 
@@ -387,11 +411,12 @@ struct Tools {
 
     Facts parking()
     {
-        Facts f{"parking", "", "", {}};
+        Facts f{"parking", "", "", "", {}};
         vstate_t v;
         double mp = sv->vehicle(&v) ? milepost(v) : -1;
         if (mp < 0 || plazas.empty()) {
             f.fallback = f.text = "I don't have the parking table or your position on the route.";
+            f.fallback_es = "No tengo la tabla de estacionamiento ni tu posición en la ruta.";
             return f;
         }
         const Plaza *best = nullptr;
@@ -406,6 +431,7 @@ struct Tools {
         }
         if (!best) {
             f.fallback = f.text = fmt("There is no truck parking left on %s in my table.", route.name.c_str());
+            f.fallback_es = fmt("No queda estacionamiento para camiones en %s en mi tabla.", route.name.c_str());
             return f;
         }
         int miles = (int)lround(best_d);
@@ -418,15 +444,18 @@ struct Tools {
                      best->name.c_str(), best->mp, miles, eta.c_str(), sp.c_str(), best->diesel ? "yes" : "no");
         f.fallback = fmt("The next truck parking is %s, %d miles ahead at milepost %.0f.", best->name.c_str(),
                          miles, best->mp);
+        f.fallback_es = fmt("El próximo estacionamiento para camiones es %s, a %d millas, en la milla %.0f.",
+                            best->name.c_str(), miles, best->mp);
         return f;
     }
 
     Facts fuel()
     {
-        Facts f{"fuel", "", "", {}};
+        Facts f{"fuel", "", "", "", {}};
         vstate_t v;
         if (!sv->vehicle(&v) || !(v.valid & J1939_SIG_FUEL)) {
             f.fallback = f.text = "I can't read the fuel level right now.";
+            f.fallback_es = "No puedo leer el nivel de combustible ahora mismo.";
             return f;
         }
         int pct = (int)lround(v.fuel_pct);
@@ -437,18 +466,21 @@ struct Tools {
             f.text = fmt("Fuel level now: %d percent. Range with the fuel now in the tanks, at the average economy of %.1f miles per gallon: about %d miles.",
                          pct, mpg, miles);
             f.fallback = fmt("Fuel is at %d percent, about %d miles of range.", pct, miles);
+            f.fallback_es = fmt("El combustible está al %d por ciento, con unas %d millas de autonomía.", pct, miles);
         } else {
             f.fallback = f.text = fmt("Fuel is at %d percent.", pct);
+            f.fallback_es = fmt("El combustible está al %d por ciento.", pct);
         }
         return f;
     }
 
     Facts vehicle()
     {
-        Facts f{"vehicle", "", "", {}};
+        Facts f{"vehicle", "", "", "", {}};
         vstate_t v;
         if (!sv->vehicle(&v) || !v.frames) {
             f.fallback = f.text = "I have no data from the truck right now.";
+            f.fallback_es = "No tengo datos del camión en este momento.";
             return f;
         }
         int mph = (int)lround(v.speed_kmh / 1.609344);
@@ -456,13 +488,15 @@ struct Tools {
         if (v.valid & J1939_SIG_DIST)
             f.text += fmt(" Odometer: %d miles.", (int)lround(v.distance_km / 1.609344));
         f.fallback = fmt("You're doing %d miles per hour, and the truck reports no problems.", mph);
+        f.fallback_es = fmt("Vas a %d millas por hora, y el camión no reporta problemas.", mph);
         return f;
     }
 
     Facts other()
     {
-        Facts f{"other", "", "", {}};
+        Facts f{"other", "", "", "", {}};
         f.fallback = f.text = "I can help with your driving time, parking, fuel and the truck's status.";
+        f.fallback_es = "Puedo ayudarte con tu tiempo de manejo, el estacionamiento, el combustible y el estado del camión.";
         return f;
     }
 
@@ -822,6 +856,58 @@ static const char *topic_of(const std::string &tool)
     return "that";
 }
 
+static const char *topic_of_es(const std::string &tool)
+{
+    if (tool == "hos") return "tu tiempo de manejo";
+    if (tool == "parking") return "el estacionamiento";
+    if (tool == "fuel") return "el combustible";
+    if (tool == "vehicle") return "el camión";
+    return "eso";
+}
+
+/* Is the request in Spanish? Parakeet keeps accents and often the opening
+ * question mark; short requests are decided by common words. */
+static bool is_spanish(const std::string &t)
+{
+    static const char *const ES[] = {"que", "de", "la", "el", "mi", "me", "una", "un", "hay", "donde", "cuando",
+                                     "cuanto", "cuanta", "cuantas", "cuantos", "puedo", "tengo", "esta", "estoy",
+                                     "voy", "hoy", "noche", "para", "por", "con", "los", "las", "del", "se", "como",
+                                     "cerca", "queda", "tiempo", "combustible", "gasolina", "descanso", "manejar",
+                                     "parada", "camiones", "velocidad", "horas", "estacionar", "tanque", "falta",
+                                     "voy", "llego", "necesito", "quiero", "dime", nullptr};
+    static const char *const EN[] = {"the", "a", "i", "my", "how", "what", "where", "when", "can", "do", "is",
+                                     "much", "long", "to", "of", "park", "fuel", "drive", "break", "am", "are",
+                                     "you", "there", "tonight", "left", nullptr};
+    int es = 0, en = 0;
+    bool marks = false;
+    for (size_t i = 0; i + 1 < t.size(); i++) {
+        unsigned char a = (unsigned char)t[i], b = (unsigned char)t[i + 1];
+        if ((a == 0xC2 && (b == 0xBF || b == 0xA1)) || /* ¿ ¡ */
+            (a == 0xC3 && (b == 0xB1 || b == 0xA1 || b == 0xA9 || b == 0xAD || b == 0xB3 || b == 0xBA)))
+            marks = true;
+    }
+    std::string w;
+    auto word = [&]() {
+        if (w.empty())
+            return;
+        for (int k = 0; ES[k]; k++)
+            es += w == ES[k];
+        for (int k = 0; EN[k]; k++)
+            en += w == EN[k];
+        w.clear();
+    };
+    for (unsigned char c : t) {
+        if (isalpha(c))
+            w += (char)tolower(c);
+        else if (c >= 0x80)
+            w += "_"; /* accented letter: the word is not English */
+        else
+            word();
+    }
+    word();
+    return (marks && es >= 1 && en == 0) || (es >= 2 && es > en);
+}
+
 struct Brain {
     Llm llm;
     Services sv;
@@ -832,6 +918,7 @@ struct Brain {
     struct Job {
         bool active = false;
         std::string request, tool;
+        bool es = false; /* answer in Spanish */
         bool interrupted = false;
         double since = 0;
     };
@@ -878,6 +965,9 @@ struct Brain {
      *    spoken instead.
      * Speaking the first clause while the rest is written saves about a
      * second compared with waiting for the whole sentence. */
+    /* Spanish goes to ttsd tagged "[es] ", which speaks it with the Spanish voice */
+    void say(const Job &j, const std::string &text) { sv.say(j.es ? "[es] " + text : text); }
+
     bool speak(const Job &j, const char *prefix)
     {
         if (sv.workload()) {
@@ -897,7 +987,7 @@ struct Brain {
         speaking.active = true;
         speaking.since = now_ms();
         if (prefix)
-            sv.say(prefix);
+            say(j, prefix);
 
         std::string spoken, pending_text, why;
         bool any_fact = false, stopped = false;
@@ -941,7 +1031,7 @@ struct Brain {
                 return false;
             }
             any_fact = any_fact || has_fact;
-            sv.say(c);
+            say(j, c);
             if (first_ms < 0)
                 first_ms = now_ms() - t0;
             spoken += (spoken.empty() ? "" : " ") + c;
@@ -954,7 +1044,8 @@ struct Brain {
         bool use_llm = phrase_llm && j.tool != "other";
         if (use_llm) {
             int newp = 0;
-            llm.run("ANSWER. Driver asked: " + j.request + "\nFacts: " + f.text, nullptr, 40, &newp,
+            llm.run("ANSWER. Driver asked: " + j.request + "\nFacts: " + f.text + (j.es ? "\nAnswer in Spanish." : ""),
+                    nullptr, 48, &newp,
                     [&](const std::string &piece) {
                         /* a clause ends at , . ; : ! ? followed by a space (not 1,060 or 2.5) */
                         std::string t = trim(pending_text);
@@ -962,8 +1053,11 @@ struct Brain {
                         /* also before a joining word, once a fact number and 5 words are in:
                          * "You can drive for 2 hours 30 minutes | before your break is due." */
                         if (!boundary && !piece.empty() && piece[0] == ' ' && count_words(t) >= 5) {
-                            static const char *const JOIN[] = {"before", "with", "which", "and", "so", "at", "on",
-                                                               "until", "after", "because", "but", "if", nullptr};
+                            static const char *const JOIN_EN[] = {"before", "with", "which", "and", "so", "at", "on",
+                                                                  "until", "after", "because", "but", "if", nullptr};
+                            static const char *const JOIN_ES[] = {"antes", "con", "que", "y", "hasta", "después",
+                                                                  "porque", "pero", "si", "en", "para", nullptr};
+                            const char *const *JOIN = j.es ? JOIN_ES : JOIN_EN;
                             std::string w = trim(piece);
                             for (char &ch : w)
                                 ch = (char)tolower((unsigned char)ch);
@@ -992,8 +1086,9 @@ struct Brain {
             if (use_llm)
                 printf("{\"ev\":\"fact_check\",\"tool\":\"%s\",\"result\":\"rejected\",\"why\":%s}\n",
                        j.tool.c_str(), json_str(why).c_str());
-            sv.say(f.fallback);
-            spoken = f.fallback;
+            const std::string &fb = j.es && !f.fallback_es.empty() ? f.fallback_es : f.fallback;
+            say(j, fb);
+            spoken = fb;
             first_ms = now_ms() - t0;
             clauses = 1;
         } else if (stopped) {
@@ -1002,9 +1097,9 @@ struct Brain {
         }
         std::string text = (prefix ? std::string(prefix) : "") + spoken;
         printf("{\"ev\":\"speak\",\"tool\":\"%s\",\"phrase\":\"%s\",\"first_clause_ms\":%.0f,\"phrase_ms\":%.0f,"
-               "\"clauses\":%d,\"words\":%d,\"repeat\":%s%s}\n",
+               "\"clauses\":%d,\"words\":%d,\"lang\":\"%s\",\"repeat\":%s%s}\n",
                j.tool.c_str(), template_used ? "template" : "llm", first_ms, now_ms() - t0, clauses,
-               count_words(text), prefix ? "true" : "false",
+               count_words(text), j.es ? "es" : "en", prefix ? "true" : "false",
                verbose ? (std::string(",\"text\":") + json_str(text)).c_str() : "");
         fflush(stdout);
         return true;
@@ -1017,13 +1112,15 @@ struct Brain {
         int newp = 0;
         std::string tool = trim(llm.run("ROUTE. Driver: " + request, ROUTE_GRAMMAR, 4, &newp));
         double route_ms = now_ms() - t0;
-        printf("{\"ev\":\"request\",\"n\":%lu,\"tool\":\"%s\",\"route_ms\":%.0f,\"prompt_tokens\":%d%s}\n", n_req,
-               tool.c_str(), route_ms, newp, verbose ? (std::string(",\"text\":") + json_str(request)).c_str() : "");
+        bool es = is_spanish(request);
+        printf("{\"ev\":\"request\",\"n\":%lu,\"tool\":\"%s\",\"lang\":\"%s\",\"route_ms\":%.0f,\"prompt_tokens\":%d%s}\n",
+               n_req, tool.c_str(), es ? "es" : "en", route_ms, newp, verbose ? (std::string(",\"text\":") + json_str(request)).c_str() : "");
         (void)asr_end_ms;
         Job j;
         j.active = true;
         j.request = request;
         j.tool = tool;
+        j.es = es;
         j.since = now_ms();
         /* a new request replaces whatever was waiting or being said */
         if (speaking.active && sv.tts >= 0)
@@ -1086,7 +1183,8 @@ struct Brain {
             Job j = pending;
             pending.active = false;
             bool late = j.interrupted || now_ms() - j.since > 3000;
-            std::string prefix = fmt("Earlier you asked about %s. ", topic_of(j.tool));
+            std::string prefix = j.es ? fmt("Antes preguntaste por %s. ", topic_of_es(j.tool))
+                                      : fmt("Earlier you asked about %s. ", topic_of(j.tool));
             speak(j, late ? prefix.c_str() : nullptr);
         }
     }

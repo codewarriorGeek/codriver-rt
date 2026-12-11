@@ -8,7 +8,9 @@
  *   name[:uid] | ready marker | command line
  *   brain:1001 | brain_ready | /data/codriver/brain -m /data/models/qwen35-2b-q4_k_m.gguf
  *
- * With ":uid" the service runs as that unprivileged user.
+ * With ":uid" the service runs as that unprivileged user. Leading NAME=value
+ * words in the command line set that service's environment, as in a shell
+ * (ttsd: LD_LIBRARY_PATH for the Spanish voice's onnxruntime).
  *
  * A service is ready when its log (/tmp/<name>.log, its stdout and stderr)
  * shows the marker after the latest start.
@@ -48,6 +50,7 @@
 
 #define MAX_SVC 16
 #define MAX_ARGS 24
+#define MAX_ENV 64
 
 extern char **environ;
 
@@ -126,6 +129,26 @@ static int start(svc_t *s)
     for (char *t = strtok(buf, " \t"); t && argc < MAX_ARGS; t = strtok(NULL, " \t"))
         argv[argc++] = t;
     argv[argc] = NULL;
+    /* leading NAME=value words set the service's environment, as in a shell:
+     * "LD_LIBRARY_PATH=/data/sherpa/lib /data/codriver/ttsd" */
+    char *envp[MAX_ENV + MAX_ARGS + 1];
+    int ne = 0, skip = 0;
+    while (skip < argc && strchr(argv[skip], '=') && argv[skip][0] != '/' && argv[skip][0] != '=')
+        skip++;
+    for (char **e = environ; *e && ne < MAX_ENV; e++) {
+        size_t k = strcspn(*e, "=");
+        int overridden = 0;
+        for (int i = 0; i < skip; i++)
+            overridden |= !strncmp(argv[i], *e, k + 1);
+        if (!overridden)
+            envp[ne++] = *e;
+    }
+    for (int i = 0; i < skip; i++)
+        envp[ne++] = argv[i];
+    envp[ne] = NULL;
+    for (int i = skip; i <= argc; i++)
+        argv[i - skip] = argv[i];
+    argc -= skip;
     if (!argc)
         return -1;
 
@@ -165,7 +188,7 @@ static int start(svc_t *s)
         flags |= POSIX_SPAWN_SETCRED;
     }
     posix_spawnattr_setxflags(&at, flags);
-    int rc = posix_spawn(&s->pid, argv[0], &fa, &at, argv, environ);
+    int rc = posix_spawn(&s->pid, argv[0], &fa, &at, argv, envp);
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&at);
     if (fd >= 0)

@@ -1,0 +1,104 @@
+{
+ "name": "money_shot_spanish",
+ "about": "The money-shot drive (hard brake ahead at 34 s, cleared at 60 s) without its English line, 100 s, for the Spanish-reply test (docs/G12-spanish-replies.md).",
+ "start_utc": "2026-12-01T15:00:00Z",
+ "duration": 100,
+ "history": [
+  {
+   "ago_h": 6.0,
+   "duty": "on_duty"
+  },
+  {
+   "ago_h": 5.5,
+   "duty": "driving"
+  }
+ ],
+ "keyframes": [
+  {
+   "t": 0,
+   "speed_kmh": 100,
+   "brake_pct": 0,
+   "lead_kmh": 100,
+   "lead_m": 90
+  },
+  {
+   "t": 30,
+   "lead_kmh": 96,
+   "lead_m": 75
+  },
+  {
+   "t": 34,
+   "speed_kmh": 100,
+   "brake_pct": 0,
+   "lead_kmh": 95,
+   "lead_m": 70
+  },
+  {
+   "t": 36,
+   "lead_kmh": 40,
+   "lead_m": 32
+  },
+  {
+   "t": 36.6,
+   "speed_kmh": 100,
+   "brake_pct": 0
+  },
+  {
+   "t": 37,
+   "brake_pct": 60
+  },
+  {
+   "t": 38,
+   "lead_kmh": 40,
+   "lead_m": 21
+  },
+  {
+   "t": 41,
+   "speed_kmh": 50,
+   "brake_pct": 60,
+   "lead_kmh": 50,
+   "lead_m": 18
+  },
+  {
+   "t": 42,
+   "brake_pct": 0
+  },
+  {
+   "t": 50,
+   "speed_kmh": 65,
+   "lead_kmh": 70,
+   "lead_m": 35
+  },
+  {
+   "t": 70,
+   "speed_kmh": 95,
+   "lead_kmh": 95,
+   "lead_m": 60
+  },
+  {
+   "t": 90,
+   "speed_kmh": 100,
+   "brake_pct": 0,
+   "lead_kmh": 100,
+   "lead_m": 80
+  }
+ ],
+ "events": [
+  {
+   "t": 34,
+   "mark": "truth: hazard lead vehicle hard brake"
+  },
+  {
+   "t": 60,
+   "mark": "truth: hazard cleared"
+  }
+ ],
+ "vehicle": {
+  "odometer_km": 412873.2,
+  "fuel_pct": 58.0,
+  "fuel_pct_per_km": 0.035,
+  "econ_kmpl": 2.6,
+  "route": "I-80 W, Ohio Turnpike",
+  "milepost": 180.0
+ }
+}
