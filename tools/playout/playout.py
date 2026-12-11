@@ -67,6 +67,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=47200)
+    ap.add_argument("--bind", default="127.0.0.1",
+                    help="address to listen on (default localhost: the QEMU VM reaches it as 10.0.2.2)")
     ap.add_argument("--player", choices=["aplay", "pw-play"], default="aplay")
     ap.add_argument("--save", help="write received PCM to this WAV instead of playing")
     ap.add_argument("--once", action="store_true", help="exit after the first stream")
@@ -75,7 +77,7 @@ def main():
     a = ap.parse_args()
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.bind(("0.0.0.0", a.port))
+    sock.bind((a.bind, a.port))
     print(f"playout: listening on udp/{a.port}", file=sys.stderr)
 
     proc = None

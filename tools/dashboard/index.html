@@ -150,7 +150,7 @@ function state(m) {
     $("brk").textContent = hm(m.until_break_s);
     $("d11").textContent = hm(m.drive_left_s);
     $("w14").textContent = hm(m.window_left_s);
-    $("chain").innerHTML = `${m.log_len} records <span class="pill ${m.chain_ok ? "ok" : "bad"}">${m.chain_ok ? "hash chain intact" : "BROKEN"}</span>`;
+    $("chain").innerHTML = `${esc(m.log_len)} records <span class="pill ${m.chain_ok ? "ok" : "bad"}">${m.chain_ok ? "hash chain intact" : "BROKEN"}</span>`;
   }
   if (m.speaker != null) {
     $("speaker").textContent = ["assistant", "warning", "SAFETY ALERT"][m.speaker] || "quiet";
@@ -169,17 +169,17 @@ function event(src, e) {
     add("convo", `<span class="who">Loomy</span><span class="muted">answer cut by a safety alert; I'll repeat it when it is calm</span>`, "note");
   else if (src === "guardian" && e.ev === "fcw") {
     alertUntil = Date.now() + 3000;
-    add("timeline", `<b style="color:var(--bad)">Forward collision warning</b> TTC ${e.ttc.toFixed(2)} s, ${Math.round(e.lead_m)} m`);
+    add("timeline", `<b style="color:var(--bad)">Forward collision warning</b> TTC ${Number(e.ttc).toFixed(2)} s, ${Math.round(Number(e.lead_m))} m`);
   } else if (src === "cabaudio" && e.ev === "play" && e.level === "SAFETY") {
-    lat.push(e.lat_us); if (lat.length > 20000) lat.shift(); drawHist();
+    lat.push(Number(e.lat_us)); if (lat.length > 20000) lat.shift(); drawHist();
     const li = $("timeline").firstElementChild;
-    if (li && !li.dataset.lat) { li.dataset.lat = 1; li.insertAdjacentHTML("beforeend", ` &middot; audio in <b>${e.lat_us.toFixed(0)} µs</b>${e.cut ? " (assistant cut)" : ""}`); }
+    if (li && !li.dataset.lat) { li.dataset.lat = 1; li.insertAdjacentHTML("beforeend", ` &middot; audio in <b>${Number(e.lat_us).toFixed(0)} µs</b>${e.cut ? " (assistant cut)" : ""}`); }
   } else if (src === "hosd" && e.ev === "hos_warning")
     add("timeline", `<b style="color:var(--warn)">Hours-of-service warning</b> ${e.clip === "hos_30" ? "30 minutes of driving left" : "break due now"}`);
   else if (src === "warden" && (e.ev === "died" || e.ev === "recovered" || e.ev === "ready"))
     add("system", e.ev === "died" ? `<span class="pill bad">${esc(e.name)} crashed</span> ${esc(e.why)}`
-      : e.ev === "recovered" ? `<span class="pill ok">${esc(e.name)} back</span> in ${e.mttr_ms} ms`
-      : `${esc(e.name)} ready in ${e.start_ms} ms`);
+      : e.ev === "recovered" ? `<span class="pill ok">${esc(e.name)} back</span> in ${esc(e.mttr_ms)} ms`
+      : `${esc(e.name)} ready in ${esc(e.start_ms)} ms`);
 }
 
 const es = new EventSource("/events");

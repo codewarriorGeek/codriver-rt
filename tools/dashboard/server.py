@@ -20,12 +20,14 @@ lock = threading.Lock()
 
 def udp_loop(port):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.bind(("0.0.0.0", port))
+    s.bind(("127.0.0.1", port))   # QEMU user networking delivers the VM's 10.0.2.2 traffic here
     while True:
         data, _ = s.recvfrom(4096)
         try:
             msg = json.loads(data)
         except ValueError:
+            continue
+        if not isinstance(msg, dict):
             continue
         line = json.dumps(msg)
         with lock:
