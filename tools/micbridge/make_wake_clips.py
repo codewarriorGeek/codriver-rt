@@ -8,7 +8,7 @@ alone, first, last and mid-sentence, plus mentions and sound-alikes that must
 not wake it, in two voices.
 """
 import array, json, math, os, random, subprocess, sys, wave
-sys.path.insert(0, os.path.expanduser("~/hackathons/qnx/codriver-rt/tools/micbridge"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from micbridge import RATE, load_16k
 OUT = sys.argv[1]
 PTTS = os.path.expanduser("~/hackathons/tools/tts-venv/bin/ptts")

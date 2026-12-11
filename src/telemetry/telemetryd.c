@@ -128,6 +128,8 @@ int main(int argc, char **argv)
                           v.speed_kmh, v.lead_valid ? "true" : "false", v.lead_m, v.lead_kmh, ttc, v.brake_pct,
                           v.fuel_pct, v.distance_km, v.econ_kmpl, v.frames);
         }
+        if ((size_t)n >= sizeof s)
+            n = sizeof s - 1;
         if (hh)
             n += snprintf(s + n, sizeof s - n,
                           ",\"duty\":\"%s\",\"can_drive_s\":%lld,\"drive_left_s\":%lld,\"window_left_s\":%lld,"
@@ -136,13 +138,17 @@ int main(int argc, char **argv)
                           (long long)h.clocks.drive_left, (long long)h.clocks.window_left,
                           (long long)h.clocks.until_break, (long long)h.clocks.cycle_left, h.log_len,
                           h.chain_ok ? "true" : "false");
+        if ((size_t)n >= sizeof s)
+            n = sizeof s - 1;
         if (hc)
             n += snprintf(s + n, sizeof s - n,
                           ",\"speaker\":%d,\"alerts\":%u,\"preempts\":%u,\"assist_cut\":%u,\"last_lat_us\":%.1f,"
                           "\"max_lat_us\":%.1f",
                           cs.playing, cs.alerts, cs.preempts, cs.assist_cut, cs.last_lat_ns / 1e3, cs.max_lat_ns / 1e3);
-        snprintf(s + n, sizeof s - n, "}");
-        send_line(s);
+        if (n >= 0 && (size_t)n < sizeof s - 2) { /* never write past the buffer */
+            snprintf(s + n, sizeof s - n, "}");
+            send_line(s);
+        }
         for (size_t i = 0; i < sizeof logs / sizeof logs[0]; i++)
             follow(&logs[i], 0);
         struct timespec ts = {0, 200000000L};

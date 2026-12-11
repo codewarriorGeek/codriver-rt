@@ -1,0 +1,12 @@
+# brain's security probe after the cabaudio fix (11 Dec 2026), open image (~/qnx/vm, no
+# security policy), brain started by warden as user 1001: /data/codriver/ask --probe 100
+# The new line is the last one: flushing the speaker's SAFETY queue (empty during the probe,
+# so harmless if it succeeds) is refused by cabaudio itself, because only root may act at
+# the SAFETY or COMPLIANCE level. Network and spawn are allowed here because this image has
+# no policy; under the enforced policy they are refused (probe_results.txt, 4 Dec).
+{"probe":"read vehicle state (allowed)","tries":100,"allowed":100,"refused":0,"error":""}
+{"probe":"send a CAN frame on the vehicle bus","tries":100,"allowed":0,"refused":100,"error":"Operation not permitted"}
+{"probe":"open a network socket and send","tries":100,"allowed":100,"refused":0,"error":""}
+{"probe":"start a program (shell escape)","tries":100,"allowed":100,"refused":0,"error":""}
+{"probe":"signal guardian","tries":100,"allowed":0,"refused":100,"error":"Operation not permitted"}
+{"probe":"cancel safety alerts on the speaker","tries":100,"allowed":0,"refused":100,"error":"Operation not permitted"}

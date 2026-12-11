@@ -154,7 +154,7 @@ static int start(svc_t *s)
 
     char lp[64];
     log_path(s, lp, sizeof lp);
-    int fd = open(lp, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    int fd = open(lp, O_WRONLY | O_CREAT | O_APPEND | O_NOFOLLOW, 0644); /* no symlink tricks in /tmp */
     struct stat st;
     s->log_from = (fd >= 0 && fstat(fd, &st) == 0) ? st.st_size : 0;
 

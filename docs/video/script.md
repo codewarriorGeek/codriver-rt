@@ -1,67 +1,75 @@
-# CoDriver RT demo video: current script (2:51)
+# CoDriver RT: story script v3 (for approval)
 
-Narration: Trevor (Phonon). Live part: one real recorded run on QNX 8.0 (11 Dec), driver and cab audio as recorded.
+About 2:50. Narrator: Trevor, first person, plain speech. All cab audio is the real recording from QNX.
+The story: a driver needs answers on the road; AI is unpredictable; the safety warning must win every time. We show it winning, then try to break it.
 
-## 0:00  hook
-On screen: big "6", people died on I-70 in Ohio on 14 Nov 2023, when a truck at 72 mph drove into slow traffic. (source: NTSB report HIR-25-05: driver inattention; an alert to slowed traffic ahead could have helped)
-> Narrator: November 2023, I-70, Ohio. A truck drove into slow traffic at 72 mph. Six people died. Investigators said a warning could have helped.
+## 1. Cold open (0:00 to 0:12): the real moment, no narration
 
-## 0:13  problem
-On screen: cab_display_collision_warning.png
-> Narrator: Drivers also need answers without taking their eyes off the road: how long they can still drive, where to park tonight, how far the fuel goes.
-> Narrator: A language model can answer. But it is the least predictable software a truck has ever run. It can take seconds, hog every processor, or crash.
-> Narrator: So a truck maker asks one question: can it ever delay a collision warning?
+Black screen, then the live cab display fades in. Small text in a corner: "Recorded on QNX 8.0. Nothing staged."
 
-## 0:38  intro
-On screen: CoDriver RT, An offline voice co-pilot on QNX 8.0 that can never delay a safety alert
-> Narrator: CoDriver RT is built so it cannot. Here is one real run on QNX 8, fully offline.
+- DRIVER (recorded): "What's my fuel range, Loomy?"
+- LOOMY (recorded) starts answering: "You have about 1,060 miles of..."
+- The warning cuts in: beeps, "BRAKE! Vehicle stopping ahead." The screen flashes red.
 
-## 0:47  live1
-Live run 2.5 to 16.0 s; on the right panel:
-- DRIVER: Loomy, how long can I still drive today?
-- LOOMY: You can drive for 2 hours 30 minutes before your required break is due.
+Hold for one second on the red banner. Cut to black.
 
-## 1:00  live2
-Live run 29.5 to 39.5 s; on the right panel:
-- DRIVER: What's my fuel range, Loomy?
-- ALERT: BRAKE! Vehicle stopping ahead
-- LOOMY: (answer held back during the warning)
+## 2. Why that matters (0:12 to 0:35)
 
-## 1:10  live3
-Live run 40.5 to 55.8 s; on the right panel:
-- LOOMY: Earlier you asked about fuel. You have about 1060 miles of range with the current 58 percent fuel level.
-> Narrator: The warning reached the speaker 210 µs after the radar frame. The answer waited.
+On screen: a black card with large text "6". Under it: "I-70, Ohio. 14 November 2023." Source line: NTSB report HIR-25-05.
 
-## 1:25  live4
-Live run 69.5 to 82.0 s; on the right panel:
-- DRIVER: Lumi, ¿hay una parada de camiones cerca?  (Loomy, is there a truck stop nearby?)
-- LOOMY: Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante.  (There is a truck stop nearby: Great Lakes, 9 miles ahead.)
+> **Narrator:** That warning has to win. Every time.
+>
+> In November 2023, on Interstate 70 in Ohio, a truck drove into slow traffic at seventy-two miles an hour. Six people died. The investigators said a warning could have helped.
 
-## 1:38  latency
-On screen: 03_alert_latency.png
-> Narrator: We fired 3,000 hazards per run. With the model generating and every processor saturated, the median time from radar frame to alert sound was 64 µs.
+## 3. The problem (0:35 to 0:58)
 
-## 1:50  naive
-On screen: 04_one_priority_vs_qnx.png
-> Narrator: Run the same software at one priority, and the median jumps to 19 ms, and 30 hazards are never announced.
+On screen: the cab display, calm.
 
-## 1:59  secpol
-On screen: 05_security_policy.png
-> Narrator: The assistant runs on a processor budget, as its own user, under a QNX security policy. Of 400 forbidden actions, like writing to the vehicle bus, all 400 were refused.
+> **Narrator:** Drivers still need answers on the road: how many hours they have left, where to park tonight, how far the fuel will go. Talking is safer than reaching for a phone, and a small AI model can do the talking.
+>
+> The catch is that AI is the least predictable software a truck has ever carried. It can stall, max out every core, or crash. So I built CoDriver RT on QNX to make one thing a guarantee, not a hope: the warning comes first.
 
-## 2:13  crash
-On screen: 06_crash_recovery.png
-> Narrator: Crash the safety monitor, and it is back in 48 ms. The next warning fires normally.
+## 4. One real drive (0:58 to 1:45)
 
-## 2:21  noise
-On screen: 08_cab_noise.png
-> Narrator: We tested it in real truck cab noise. Every request it heard went to the right tool, 195 of 195, and noise alone never woke it.
+On screen: the live cab display, with the conversation on the right.
 
-## 2:33  features
-On screen: 07_qnx_features.png
-> Narrator: Each guarantee is a QNX primitive, and each number has a command that reproduces it.
+> **Narrator:** This is one real drive. Speech recognition, the AI and the voice all run on the QNX target, with no network.
 
-## 2:40  end
-On screen: CoDriver RT, For fleet safety teams and truck makers' cockpit teams, github.com/codewarriorGeek/codriver-rt
-> Narrator: Built for fleet safety teams and truck makers' cockpit engineers.
-> Narrator: CoDriver RT. An AI co-pilot that never gets in the way of safety.
+- DRIVER: "Loomy, how long can I still drive today?"
+- LOOMY: "You can drive for 2 hours 30 minutes before your required break is due."
+- (the warning moment from the cold open, now seen in full)
+
+> **Narrator:** The warning reached the speaker two hundred microseconds after the radar frame. Loomy stopped mid-sentence.
+
+- LOOMY, once the road is clear: "Earlier you asked about fuel. You have about 1,060 miles of range..."
+
+> **Narrator:** A lot of drivers would rather ask in Spanish. So Loomy listens and answers in Spanish too.
+
+- DRIVER: "Lumi, ¿hay una parada de camiones cerca?" (caption: Loomy, is there a truck stop nearby?)
+- LOOMY: "Hay una parada de camiones cerca: Great Lakes, a 9 millas adelante." (caption: There's a truck stop nearby: Great Lakes, 9 miles ahead.)
+
+## 5. Trying to break it (1:45 to 2:35)
+
+> **Narrator:** One good demo can be luck. So I tried to break it.
+
+- On screen: latency chart.
+  > I fired three thousand hazards per run, with the AI generating and every core maxed out. The median time from radar frame to warning sound was sixty-four microseconds.
+- On screen: the one-priority comparison.
+  > Then I ran the same code with everything at one priority. The median went to nineteen milliseconds, and thirty warnings never sounded at all. That gap is what QNX's scheduling buys you.
+- On screen: crash recovery.
+  > I crashed the safety monitor in the middle of a drive. It was back in forty-eight milliseconds.
+- On screen: security policy.
+  > I made the AI try four hundred things it must never do, like writing to the truck's data bus. QNX's security policy blocked every one.
+- On screen: cab noise results.
+  > And in real truck cab noise, whenever it heard a request, it did the right thing: a hundred and ninety-five out of a hundred and ninety-five.
+
+## 6. Close (2:35 to 2:50)
+
+On screen: the cab display fades to the end card: CoDriver RT, github.com/codewarriorGeek/codriver-rt.
+
+> **Narrator:** So the AI can stall, or even crash, and the warning still comes first. CoDriver RT is built for fleet safety teams and the people who design truck cabs. The code and every measurement are on GitHub.
+
+## Notes
+
+- To make the cold open show Loomy being cut mid-sentence, I re-record the drive with the fuel question asked two seconds earlier. The run used now has the warning arrive just before the answer started, so it was held back rather than cut.
+- Before this renders, I fix the security finding about the speaker service, so the "400 things" claim covers the new check too.

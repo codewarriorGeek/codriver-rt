@@ -1,0 +1,13 @@
+# cabaudio (the speaker service) killed mid-drive, 11 Dec 2026, open image, full stack.
+# On the target: sleep 20; slay -s SIGSEGV cabaudio   while the host runs
+#   tools/drive-sim/drivesim.py tools/drive-sim/scenarios/money_shot.json --udp 127.0.0.1:47100
+# warden restarts cabaudio; guardian's old connection is dead, so on the next alert it
+# reconnects and retries (src/guardian/guardian.c, request()).
+## /tmp/warden.log
+{"ev":"died","name":"cabaudio","pid":83574808,"why":"signal 11","up_ms":152720}
+{"ev":"recovered","name":"cabaudio","mttr_ms":27,"restarts":1}
+## /tmp/guardian.log
+{"ev":"cab_reconnect","ok":true}
+{"ev":"fcw","t_sim":35.70,"ttc":2.63,"speed":100.0,"lead_m":38.0,"lead_kmh":48.0,"decide_us":24.9,"request_us":264.3}
+## /tmp/cabaudio.log (the restarted cabaudio)
+{"ev":"play","level":"SAFETY","clip":"fcw","cut":"","lat_us":319.8}
