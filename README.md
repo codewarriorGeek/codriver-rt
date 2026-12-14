@@ -6,7 +6,7 @@ Long-haul drivers need hands-free answers: how long they can still drive, where 
 
 CoDriver RT answers yes, and measures it. Everything runs on the QNX target, offline: wake word, speech recognition, a small language model, Trevor's voice. The safety path is a separate set of high-priority QNX processes. The assistant runs under a CPU budget, sandboxed by a QNX security policy, and is restarted if it crashes.
 
-**Measured on QNX 8.0:** collision warning to the speaker in **64 µs** (median) with the language model generating and every CPU saturated, against 19 ms and 30 missed hazards at one priority; **400 of 400** forbidden actions by the AI refused by the QNX security policy; the safety monitor back **48 ms** after a crash. Demo video: VIDEO_LINK · Every number: [CLAIMS.md](CLAIMS.md) · Pictures: [gallery](#gallery).
+**Measured on QNX 8.0:** collision warning to the speaker in **64 µs** (median) with the language model generating and every CPU saturated, against 19 ms and 30 missed hazards at one priority; **400 of 400** forbidden actions by the AI refused by the QNX security policy; the safety monitor back **48 ms** after a crash. Demo video: https://youtu.be/H-0fyjwIqQ0 · Every number: [CLAIMS.md](CLAIMS.md) · Pictures: [gallery](#gallery).
 
 New to QNX or trucking terms? See the [glossary](docs/GLOSSARY.md).
 
